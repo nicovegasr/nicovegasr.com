@@ -1,8 +1,8 @@
 # Project instructions
 
 - This blog is worked on from the author's workspace, where the private studio
-  repository lives at `../../content/studio/`. Before any work, read and follow
-  [`../../content/studio/AGENTS.md`](../../content/studio/AGENTS.md): it holds the
+  repository lives at `../../content/blog-studio/`. Before any work, read and follow
+  [`../../content/blog-studio/AGENTS.md`](../../content/blog-studio/AGENTS.md): it holds the
   editorial, image and working-material rules. If it is missing, ask for it.
 - Before changing code, follow
   [Development and verification](docs/technical/architecture.md#development-and-verification),
