@@ -27,6 +27,23 @@ describe('readContactMessage', () => {
     });
   });
 
+  it.each([
+    'http://localhost:4391/contacto/@gmail.com',
+    'ana@@gmail.com',
+    'ana lopez@gmail.com',
+    'ana@gmail',
+    '.ana@gmail.com',
+  ])('refuses the address %s', (email) => {
+    expect(readContactMessage({ ...validInput, email })).toEqual({ kind: 'invalid', fields: ['email'] });
+  });
+
+  it.each(['ana.lopez+web@gmail.com', 'nico_v@empresa.co.uk', 'A.B@Sub-Dominio.ES'])(
+    'accepts the address %s',
+    (email) => {
+      expect(readContactMessage({ ...validInput, email }).kind).toBe('valid');
+    },
+  );
+
   it('refuses a message over its limit', () => {
     const message = 'a'.repeat(CONTACT_LIMITS.message.max + 1);
 

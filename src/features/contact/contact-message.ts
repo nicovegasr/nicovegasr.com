@@ -20,8 +20,9 @@ export type ContactReading =
   | { readonly kind: 'valid'; readonly contact: ContactMessage }
   | { readonly kind: 'invalid'; readonly fields: readonly ContactField[] };
 
-// Deliberately loose: one @, something on each side and a dot in the domain. The reply proves the rest.
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// The characters a real mailbox uses before the @, a domain of labels and an ending of letters.
+// Not the whole RFC: the reply proves the rest, but a pasted address bar no longer passes.
+const EMAIL_SHAPE = /^[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;
 
 const textOf = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 

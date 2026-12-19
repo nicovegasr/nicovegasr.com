@@ -85,15 +85,27 @@ test('a failed send keeps the message and offers the address instead', async ({ 
   await expect(page.getByLabel('Mensaje')).toHaveValue('Tengo un servicio que se cae los lunes.');
 });
 
-test('the mascot does not believe a made-up name, but lets it through', async ({ page }) => {
-  await page.route('**/api/contact', (route) => route.fulfill({ json: { sent: true } }));
+test('the mascot does not believe a made-up name, and sending stops on it', async ({ page }) => {
+  let posted = false;
+  await page.route('**/api/contact', (route) => {
+    posted = true;
+    return route.fulfill({ json: { sent: true } });
+  });
   await page.goto('/contacto/');
 
   await fillForm(page);
   await page.getByLabel('Nombre').fill('asdfgh');
   await page.getByLabel('Tu correo').focus();
-
   await expect(page.getByText('no te creo')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Enviar' }).click();
+
+  await expect(page.getByText('Revisa lo marcado en rojo antes de enviarlo.')).toBeVisible();
+  await expect(page.getByLabel('Nombre')).toBeFocused();
+  await expect(page.getByLabel('Nombre')).toHaveAttribute('aria-invalid', '');
+  expect(posted).toBe(false);
+
+  await page.getByLabel('Nombre').fill('Ana López');
   await page.getByRole('button', { name: 'Enviar' }).click();
   await expect(page.getByText('¡Recibido!')).toBeVisible();
 });

@@ -1,5 +1,5 @@
 // What makes the mascot raise an eyebrow: a field that is valid but hard to believe.
-// Doubts never block the form; they only get a remark, because a real person can have an odd name.
+// While typing a doubt is only a remark; once the visitor tries to send, it stops the form (contact-form.ts).
 import type { ContactField, ContactMessage } from '@/features/contact/contact-message';
 
 export type Doubt = 'unbelievable' | 'unreadable' | 'shouting';

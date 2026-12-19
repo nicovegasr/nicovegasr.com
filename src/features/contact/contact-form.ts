@@ -1,5 +1,6 @@
 // The contact form in the browser: checks each field once the visitor leaves it, keeps checking it as they
-// type, lets the mascot remark on what is hard to believe and posts the message.
+// type, lets the mascot remark on what is hard to believe and posts the message. Once the visitor tries to send,
+// what the mascot does not believe stops the form too, marked in red like any other error.
 import { doubtAbout, type Doubt } from '@/features/contact/contact-doubts';
 import {
   CONTACT_LIMITS,
@@ -26,25 +27,37 @@ const doubtText = (form: HTMLFormElement, doubt: Doubt): string => {
   return texts[doubt] ?? '';
 };
 
+type Painting = {
+  /** The visitor has left the field, or tried to send. */
+  readonly touched: boolean;
+  /** The mascot may speak: the field is touched or the visitor paused typing. */
+  readonly remarks: boolean;
+  /** The visitor tried to send: a doubt now fails the field. */
+  readonly doubtsFail: boolean;
+};
+
 /**
  * Paints one field: tick when right, error once touched, and the mascot's remark when it doubts what it reads,
- * right or wrong. Remarks come once the field is touched or the visitor pauses typing.
+ * right or wrong. Returns whether the field may be sent.
  */
-const paintField = (form: HTMLFormElement, field: ContactField, touched: boolean, remarks = touched): boolean => {
+const paintField = (form: HTMLFormElement, field: ContactField, painting: Painting): boolean => {
   const container = form.querySelector<HTMLElement>(`[data-field="${field}"]`);
   const control = controlOf(form, field);
   if (!container || !control) return true;
 
   const isValid = isValidField(field, control.value);
-  const showsError = touched && !isValid;
-  container.dataset.state = isValid ? 'valid' : showsError ? 'invalid' : '';
-  control.toggleAttribute('aria-invalid', showsError);
+  const doubt = painting.remarks || painting.doubtsFail ? doubtAbout(field, control.value) : undefined;
+  const isDoubtFailing = painting.doubtsFail && doubt !== undefined;
+  const showsError = painting.touched && !isValid;
+  const fails = showsError || isDoubtFailing;
+
+  // A tick beside "I don't believe you" would contradict the mascot.
+  container.dataset.state = fails ? 'invalid' : doubt ? 'doubted' : isValid ? 'valid' : '';
+  container.toggleAttribute('data-doubt-failing', isDoubtFailing);
+  control.toggleAttribute('aria-invalid', fails);
   const error = container.querySelector<HTMLElement>('[data-error]');
   if (error) error.hidden = !showsError;
 
-  const doubt = remarks ? doubtAbout(field, control.value) : undefined;
-  // A tick beside "I don't believe you" would contradict the mascot.
-  if (doubt && isValid) container.dataset.state = 'doubted';
   const remark = container.querySelector<HTMLElement>('[data-doubt]');
   const remarkText = container.querySelector<HTMLElement>('[data-doubt-text]');
   if (remark && remarkText) {
@@ -52,7 +65,7 @@ const paintField = (form: HTMLFormElement, field: ContactField, touched: boolean
     if (remarkText.textContent !== text) remarkText.textContent = text;
     remark.hidden = doubt === undefined;
   }
-  return isValid;
+  return isValid && !isDoubtFailing;
 };
 
 const paintCounter = (form: HTMLFormElement) => {
@@ -112,20 +125,26 @@ const post = async (form: HTMLFormElement) => {
 export const setUpContactForm = (form: HTMLFormElement) => {
   const touched = new Set<ContactField>();
   const pendingRemarks = new Map<ContactField, number>();
+  let triedToSend = false;
+  const painting = (field: ContactField, remarks = touched.has(field)): Painting => ({
+    touched: touched.has(field),
+    remarks,
+    doubtsFail: triedToSend,
+  });
 
   FIELDS.forEach((field) => {
     const control = controlOf(form, field);
     control?.addEventListener('blur', () => {
       if (control.value.trim().length > 0) touched.add(field);
-      paintField(form, field, touched.has(field));
+      paintField(form, field, painting(field));
     });
     control?.addEventListener('input', () => {
       if (field === 'message') paintCounter(form);
-      paintField(form, field, touched.has(field));
+      paintField(form, field, painting(field));
       window.clearTimeout(pendingRemarks.get(field));
       pendingRemarks.set(
         field,
-        window.setTimeout(() => paintField(form, field, touched.has(field), true), REMARK_DELAY_MS),
+        window.setTimeout(() => paintField(form, field, painting(field, true)), REMARK_DELAY_MS),
       );
     });
   });
@@ -133,11 +152,17 @@ export const setUpContactForm = (form: HTMLFormElement) => {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     FIELDS.forEach((field) => touched.add(field));
+    triedToSend = true;
     // Paint every field before choosing where to go: a short-circuiting find would leave the rest unmarked.
-    const invalidFields = FIELDS.filter((field) => !paintField(form, field, true));
-    const firstInvalid = invalidFields[0];
-    if (firstInvalid) {
-      controlOf(form, firstInvalid)?.focus();
+    const failingFields = FIELDS.filter((field) => !paintField(form, field, painting(field, true)));
+    const status = form.querySelector<HTMLElement>('[data-status]');
+    if (status) {
+      status.textContent = failingFields.length > 0 ? (form.dataset.review ?? '') : '';
+      status.toggleAttribute('data-error', failingFields.length > 0);
+    }
+    const firstFailing = failingFields[0];
+    if (firstFailing) {
+      controlOf(form, firstFailing)?.focus();
       return;
     }
     void post(form);

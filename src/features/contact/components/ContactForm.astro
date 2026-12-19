@@ -38,6 +38,7 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
     data-locale={locale}
     data-sending={copy.sending}
     data-verifying={copy.verifying}
+    data-review={copy.review}
     data-doubt-unbelievable={copy.doubts.unbelievable}
     data-doubt-unreadable={copy.doubts.unreadable}
     data-doubt-shouting={copy.doubts.shouting}
@@ -151,6 +152,7 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
 
 <style>
   .form-card {
+    --color-danger: #c8341f;
     position: relative;
     display: grid;
     gap: var(--space-4);
@@ -161,6 +163,10 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
     border-radius: var(--radius-large);
     background: var(--color-raised-surface);
     box-shadow: 6px 6px 0 var(--color-accent);
+  }
+
+  :global(:root[data-theme='dark']) .form-card {
+    --color-danger: #ff7b68;
   }
 
   .form-card h2 {
@@ -246,8 +252,24 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
   }
 
   .field[data-state='invalid'] :is(input, textarea) {
-    border-color: var(--color-ink);
-    border-width: 2px;
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 1px var(--color-danger);
+  }
+
+  .field[data-state='invalid'] label,
+  .field-error,
+  .status[data-error] {
+    color: var(--color-danger);
+  }
+
+  /* Once it stops the form, the mascot's remark turns red too. */
+  .field[data-doubt-failing] .doubt-bubble {
+    background: var(--color-danger);
+    color: #ffffff;
+  }
+
+  .field[data-doubt-failing] .doubt-bubble::after {
+    border-left-color: var(--color-danger);
   }
 
   .field-foot {
@@ -413,7 +435,7 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
   }
 
   .failure {
-    color: var(--color-ink);
+    color: var(--color-danger);
     font-weight: 600;
   }
 
