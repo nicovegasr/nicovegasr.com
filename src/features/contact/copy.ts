@@ -14,8 +14,14 @@ const es = {
     steps: [
       'Entiendo qué necesitas, con tus palabras.',
       'Te propongo lo más sencillo que lo resuelva, sin tecnología que no se justifique.',
-      'Lo construyo entero y lo pongo en marcha.',
+      'Pongo en marcha la solución, con herramientas que ya existen o desarrollando algo a medida.',
     ],
+  },
+  business: {
+    kicker: 'Si tienes un negocio',
+    title: '¿Hay algo en tu negocio que debería funcionar mejor?',
+    detail:
+      'Procesos a mano, información repartida entre herramientas, tareas repetitivas o errores que te cuestan tiempo y dinero. Te ayudo a ver dónde está el problema y a resolverlo de la forma más sencilla.',
   },
   systemsTitle: 'Si ya tienes un sistema',
   helpLead: 'Problemas que ya he resuelto, con el resultado que dejaron.',
@@ -101,8 +107,14 @@ const en: typeof es = {
     steps: [
       'I understand what you need, in your own words.',
       'I propose the simplest thing that solves it, without technology it does not justify.',
-      'I build all of it and get it running.',
+      'I put the solution to work, with tools that already exist or by building something to measure.',
     ],
+  },
+  business: {
+    kicker: 'If you run a business',
+    title: 'Is there something in your business that should work better?',
+    detail:
+      'Manual processes, information scattered across tools, repetitive tasks or mistakes that cost you time and money. I help you see where the problem is and solve it the simplest way.',
   },
   systemsTitle: 'If you already have a system',
   helpLead: 'Problems I have already solved, with the result they left.',

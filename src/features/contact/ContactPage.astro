@@ -44,6 +44,12 @@ const copy = contactCopy(locale);
           </ol>
         </div>
 
+        <div class="business">
+          <p class="business-kicker">{copy.business.kicker}</p>
+          <h3 class="business-title">{copy.business.title}</h3>
+          <p class="business-detail">{copy.business.detail}</p>
+        </div>
+
         <h3 class="systems-title">{copy.systemsTitle}</h3>
         <p class="help-lead">{copy.helpLead}</p>
         <ul class="cases">
@@ -237,6 +243,35 @@ const copy = contactCopy(locale);
     color: var(--color-accent);
     font-family: var(--font-family-mono);
     font-size: var(--font-size-small);
+  }
+
+  .business {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+    padding: var(--space-8);
+    border: 2px solid var(--color-raised-edge);
+    border-radius: var(--radius-large);
+    background: var(--color-raised-surface);
+    box-shadow: 6px 6px 0 var(--color-accent);
+  }
+
+  .business-kicker {
+    color: var(--color-text-muted);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-meta);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .business-title {
+    font-size: var(--font-size-heading-2);
+    line-height: var(--line-height-heading);
+  }
+
+  .business-detail {
+    color: var(--color-text-soft);
+    font-size: var(--font-size-lead);
   }
 
   .systems-title {
