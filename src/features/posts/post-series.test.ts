@@ -13,6 +13,7 @@ const post = (slug: string, title: string, date: string): Post => ({
   readingTimeInMinutes: 5,
   translationSlug: undefined,
   external: undefined,
+  syndication: undefined,
 });
 
 describe('post series', () => {

@@ -13,6 +13,7 @@ const post: Post = {
   readingTimeInMinutes: 1,
   translationSlug: undefined,
   external: undefined,
+  syndication: undefined,
 };
 
 const render = (overrides: { post?: Post; body?: string } = {}) =>

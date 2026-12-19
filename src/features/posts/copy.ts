@@ -13,6 +13,7 @@ const es = {
   lead: 'Notas sobre arquitectura, rendimiento y sistemas distribuidos.',
   updated: 'Actualizado',
   image: 'Imagen',
+  alsoPublishedOn: 'Publicado también en',
 };
 
 const en = {
@@ -29,6 +30,7 @@ const en = {
   lead: 'Notes on architecture, performance and distributed systems.',
   updated: 'Updated',
   image: 'Image',
+  alsoPublishedOn: 'Also published on',
 };
 
 export const postsCopy = defineCopy({ es, en });

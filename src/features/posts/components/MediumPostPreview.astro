@@ -1,0 +1,198 @@
+---
+import { postsCopy } from '../copy';
+import { buildPostLink, previewPublisher, type Post } from '@/features/posts/post';
+import { AUTHOR } from '@/shared/discovery/author';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const copy = postsCopy(post.locale);
+const publisher = previewPublisher(post) ?? 'Medium';
+// Hosted posts republished on Medium open here; only posts living on Medium leave the site.
+const isExternal = post.external !== undefined;
+const actionLabel = isExternal ? `${copy.readOn} ${publisher}` : copy.readMore;
+// Medium writes dates as "Dec 19, 2026" / "19 dic 2026".
+const publicationDateLabel = new Intl.DateTimeFormat(post.locale, { day: 'numeric', month: 'short', year: 'numeric' })
+  .format(post.publicationDate)
+  .replace('.', '');
+const publicationDateMachine = post.publicationDate.toISOString().slice(0, 10);
+const readingTimeLabel = post.locale === 'es' ? 'min de lectura' : 'min read';
+---
+
+<article class="medium-preview" data-slug={post.slug}>
+  <div class="top">
+    <span class="brand">
+      <svg viewBox="0 0 1043.63 592.71" width="30" height="17" aria-hidden="true">
+        <ellipse cx="294.3" cy="296.36" rx="294.3" ry="296.36"></ellipse>
+        <ellipse cx="764.9" cy="296.36" rx="147.15" ry="278.97"></ellipse>
+        <ellipse cx="997.7" cy="296.36" rx="45.93" ry="249.88"></ellipse>
+      </svg>
+      <span class="wordmark">{publisher}</span>
+    </span>
+  </div>
+  <div class="byline">
+    <img src={AUTHOR.portraitPath} alt="" width="24" height="24" loading="lazy" decoding="async" />
+    <span>{AUTHOR.givenName} Vegas</span>
+  </div>
+  <h2>
+    <a href={buildPostLink(post)} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener' : undefined}>
+      {post.title}
+      {isExternal && (
+        <span class="visually-hidden">
+          {' '}
+          — {copy.readOn} {publisher} ↗
+        </span>
+      )}
+    </a>
+  </h2>
+  <p class="summary">{post.summary}</p>
+  <div class="foot">
+    <span>
+      <time datetime={publicationDateMachine}>{publicationDateLabel}</time> · {post.readingTimeInMinutes}
+      {readingTimeLabel}
+    </span>
+    <b class:list={{ 'is-external': isExternal }} aria-hidden="true">
+      {actionLabel}
+    </b>
+  </div>
+</article>
+
+<style>
+  /* A story card from Medium dropped into this grid: its paper white, its serif, its green. */
+  .medium-preview {
+    --medium-ink: #242424;
+    --medium-muted: #6b6b6b;
+    --medium-green: #1a8917;
+    --medium-paper: #fff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-6);
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    background: var(--medium-paper);
+    color: var(--medium-ink);
+    font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+    transition:
+      transform var(--motion-duration-base) var(--motion-easing),
+      box-shadow var(--motion-duration-base) var(--motion-easing);
+  }
+
+  :global(:root[data-theme='dark']) .medium-preview {
+    --medium-ink: #e6e6e6;
+    --medium-muted: #a8a8a8;
+    --medium-paper: #121212;
+    border-color: #2e2e2e;
+  }
+
+  .medium-preview:has(:focus-visible) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 12%);
+  }
+
+  @media (hover: hover) {
+    .medium-preview:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgb(0 0 0 / 12%);
+    }
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand svg {
+    fill: var(--medium-ink);
+  }
+
+  .wordmark {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .byline img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--medium-ink);
+  }
+
+  h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* The whole card is the link's hit area. */
+  h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: var(--font-size-small);
+    color: var(--medium-muted);
+  }
+
+  .foot {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--medium-muted);
+  }
+
+  .foot b {
+    font-weight: 500;
+    color: var(--medium-green);
+  }
+
+  .foot b.is-external::after {
+    content: ' ↗';
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .medium-preview {
+      transition: none;
+    }
+  }
+</style>

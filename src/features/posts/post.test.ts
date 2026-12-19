@@ -12,6 +12,7 @@ const buildPost = (overrides: Partial<Post> = {}): Post => ({
   readingTimeInMinutes: 1,
   translationSlug: undefined,
   external: undefined,
+  syndication: undefined,
   ...overrides,
 });
 

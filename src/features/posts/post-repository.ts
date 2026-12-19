@@ -25,6 +25,10 @@ const toPost = (entry: CollectionEntry<'posts'>): Post | null => {
       url: entry.data.external.url,
       publisher: entry.data.external.publisher,
     },
+    syndication: entry.data.syndication && {
+      publisher: entry.data.syndication.publisher,
+      url: entry.data.syndication.url,
+    },
   };
 };
 

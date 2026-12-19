@@ -6,6 +6,11 @@ export type ExternalPublication = {
   readonly publisher: string;
 };
 
+export type Syndication = {
+  readonly publisher: string;
+  readonly url: string | undefined;
+};
+
 export type Post = {
   readonly slug: string;
   readonly locale: Locale;
@@ -17,11 +22,16 @@ export type Post = {
   readonly readingTimeInMinutes: number;
   readonly translationSlug: string | undefined;
   readonly external: ExternalPublication | undefined;
+  readonly syndication: Syndication | undefined;
 };
 
 export const isHosted = (post: Post): boolean => post.external === undefined;
 
 export const buildPostLink = (post: Post): string => post.external?.url ?? buildBlogPostPath(post.locale, post.slug);
+
+// The publisher whose look the preview borrows: where it lives, or where it is republished.
+export const previewPublisher = (post: Post): string | undefined =>
+  post.external?.publisher ?? post.syndication?.publisher;
 
 export const sharedTagCountWith = (post: Post, other: Post): number =>
   post.tags.filter((tag) => other.tags.includes(tag)).length;

@@ -11,6 +11,7 @@ import PostTitle from './components/PostTitle.astro';
 import RelatedPosts from './components/RelatedPosts.astro';
 import CopyableCode from './components/CopyableCode.astro';
 import { findRelatedPosts, findRenderablePost } from './post-repository';
+import { postsCopy } from './copy';
 
 interface Props {
   locale: Locale;
@@ -26,6 +27,10 @@ if (renderable === null) {
 
 const { post, markdown, Content } = renderable;
 const relatedPosts = await findRelatedPosts(locale, post.slug);
+const copy = postsCopy(locale);
+const syndicatedCopy = post.syndication?.url
+  ? { url: post.syndication.url, publisher: post.syndication.publisher }
+  : null;
 const translationLocale = otherLocale(locale);
 const alternatePaths = post.translationSlug
   ? { [translationLocale]: buildBlogPostPath(translationLocale, post.translationSlug) }
@@ -72,6 +77,30 @@ const articleGraph = buildArticleGraph({
     <CopyableCode locale={locale}>
       <Content />
     </CopyableCode>
+    {syndicatedCopy && (
+      <p class="syndication">
+        {copy.alsoPublishedOn}{' '}
+        <a href={syndicatedCopy.url} target="_blank" rel="noopener">
+          {syndicatedCopy.publisher} ↗
+        </a>
+      </p>
+    )}
   </article>
   <RelatedPosts posts={relatedPosts} locale={locale} />
 </BaseLayout>
+
+<style>
+  .syndication {
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .syndication a {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+</style>

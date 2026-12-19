@@ -1,10 +1,11 @@
 ---
 import { postsCopy } from '../copy';
-import { buildPostLink, type Post } from '@/features/posts/post';
+import { buildPostLink, previewPublisher, type Post } from '@/features/posts/post';
 import type { SeriesPosition } from '@/features/posts/post-series';
 import ReadingTime from '@/shared/reading-time/ReadingTime.astro';
 import TagList from '@/features/posts/components/TagList.astro';
 import LeanMindPostPreview from '@/features/posts/components/LeanMindPostPreview.astro';
+import MediumPostPreview from '@/features/posts/components/MediumPostPreview.astro';
 
 interface Props {
   post: Post;
@@ -28,10 +29,14 @@ const publicationDateMachine = post.publicationDate.toISOString().slice(0, 10);
 const hiddenTagCount = Math.max(0, post.tags.length - VISIBLE_TAGS);
 // Articles published on Lean Mind keep that blog's own identity inside the grid.
 const isLeanMind = post.external?.publisher === 'Lean Mind';
+// Posts also published on Medium keep Medium's look, whether they live there or here.
+const isMedium = previewPublisher(post) === 'Medium';
 ---
 
 {isLeanMind ? (
   <LeanMindPostPreview post={post} />
+) : isMedium ? (
+  <MediumPostPreview post={post} />
 ) : (
   <article class:list={['post-preview', { 'is-external': post.external }]} data-slug={post.slug}>
     <div class="meta">

@@ -33,6 +33,14 @@ const posts = defineCollection({
         readingTimeInMinutes: z.number().int().positive(),
       })
       .optional(),
+    // Set when a hosted post is also republished elsewhere (e.g. imported into Medium with a canonical link
+    // back here): the preview takes that publisher's look and the article ends with a link to the copy.
+    syndication: z
+      .object({
+        publisher: z.string().min(1),
+        url: z.string().url().optional(),
+      })
+      .optional(),
   }),
 });
 
