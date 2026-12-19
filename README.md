@@ -1,6 +1,6 @@
 # nicovegasr.com
 
-**[Ver la arquitectura →](https://nicovegasr.github.io/nicovegasr-blog/)** · mapa generado desde el código en cada push a `main` (`npm run architecture`).
+**[Ver la arquitectura →](https://nicovegasr.github.io/nicovegasr.com/)** · mapa generado desde el código en cada push a `main` (`npm run architecture`).
 
 Sitio personal y blog técnico bilingüe de Nicolás Vegas Rodríguez. Está construido como un sitio estático con Astro y se publica en español e inglés.
 
