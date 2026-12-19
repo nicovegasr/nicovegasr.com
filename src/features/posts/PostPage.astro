@@ -134,11 +134,11 @@ const articleGraph = buildArticleGraph({
     }
   }
 
-  /* The index stays whole, never scrolling inside itself: it follows the reader only where it fits on screen. */
-  @media (min-width: 68rem) and (min-height: 46rem) {
+  /* The index stays whole, never scrolling inside itself, and follows the reader down the article. */
+  @media (min-width: 68rem) {
     .post-layout.has-contents .contents-column :global(.post-contents) {
       position: sticky;
-      top: calc(var(--space-12) + var(--space-8));
+      top: 6rem;
     }
   }
 
