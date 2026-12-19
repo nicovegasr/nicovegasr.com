@@ -1,6 +1,6 @@
 # Achievements
 
-The site's achievements, counted together in the header: the camp's easter eggs on the home page and the labs' challenges.
+The site's achievements, counted together in the header: the camp's easter eggs on the home page, the labs' challenges and the contact form's mascot remarks.
 
 ## Inside
 

@@ -6,7 +6,7 @@ import { buildLabPath, buildPagePath } from '@/i18n/routes';
  * Every achievement on the site, grouped by the place that awards it. The id is `<section>/<local id>`,
  * so each feature keeps its own short ids and the header can count them all together.
  */
-export const SECTIONS = ['home', 'async-chaos'] as const;
+export const SECTIONS = ['home', 'async-chaos', 'contact'] as const;
 export type AchievementSection = (typeof SECTIONS)[number];
 
 export const ACHIEVEMENTS = [
@@ -22,6 +22,9 @@ export const ACHIEVEMENTS = [
   'async-chaos/pods-only',
   'async-chaos/on-time',
   'async-chaos/minimum-team',
+  'contact/unbelievable',
+  'contact/unreadable',
+  'contact/shouting',
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENTS)[number];
 
@@ -30,7 +33,7 @@ export const isAchievementId = (value: unknown): value is AchievementId => ACHIE
 export const sectionOf = (id: AchievementId): AchievementSection => id.split('/')[0] as AchievementSection;
 
 /** Where the achievement is won: clicking it in the header takes you there. */
-type Place = 'home' | 'queue' | 'worker-steps' | 'scaling';
+type Place = 'home' | 'queue' | 'worker-steps' | 'scaling' | 'contact';
 const PLACE: Record<AchievementId, Place> = {
   'home/heat': 'home',
   'home/coffee': 'home',
@@ -44,11 +47,15 @@ const PLACE: Record<AchievementId, Place> = {
   'async-chaos/pods-only': 'scaling',
   'async-chaos/on-time': 'scaling',
   'async-chaos/minimum-team': 'scaling',
+  'contact/unbelievable': 'contact',
+  'contact/unreadable': 'contact',
+  'contact/shouting': 'contact',
 };
 
 export const achievementPath = (id: AchievementId, locale: Locale): string => {
   const place = PLACE[id];
   if (place === 'home') return buildPagePath('home', locale);
+  if (place === 'contact') return buildPagePath('contact', locale);
   return buildLabPath(locale, place === 'queue' ? 'async-chaos-lab' : place);
 };
 
@@ -69,8 +76,8 @@ export const achievementCopy = defineCopy<CatalogueCopy>({
     count: (unlocked, total) => `${unlocked} de ${total}`,
     locked: 'Sin desbloquear',
     done: 'Conseguido',
-    sections: { home: 'Portada', 'async-chaos': 'Async Chaos Lab' },
-    places: { home: 'Portada', queue: 'Colas', 'worker-steps': 'Pasos', scaling: 'Escalado' },
+    sections: { home: 'Portada', 'async-chaos': 'Async Chaos Lab', contact: 'Contacto' },
+    places: { home: 'Portada', queue: 'Colas', 'worker-steps': 'Pasos', scaling: 'Escalado', contact: 'Contacto' },
     names: {
       'home/heat': 'Qué calor',
       'home/coffee': 'Cinco minutos más',
@@ -84,6 +91,9 @@ export const achievementCopy = defineCopy<CatalogueCopy>({
       'async-chaos/pods-only': 'Más pods',
       'async-chaos/on-time': 'Justo a tiempo',
       'async-chaos/minimum-team': 'Con lo justo',
+      'contact/unbelievable': 'No te creo',
+      'contact/unreadable': 'Jeroglífico',
+      'contact/shouting': 'Sin gritar',
     },
   },
   en: {
@@ -91,8 +101,8 @@ export const achievementCopy = defineCopy<CatalogueCopy>({
     count: (unlocked, total) => `${unlocked} of ${total}`,
     locked: 'Locked',
     done: 'Unlocked',
-    sections: { home: 'Home', 'async-chaos': 'Async Chaos Lab' },
-    places: { home: 'Home', queue: 'Queues', 'worker-steps': 'Steps', scaling: 'Scaling' },
+    sections: { home: 'Home', 'async-chaos': 'Async Chaos Lab', contact: 'Contact' },
+    places: { home: 'Home', queue: 'Queues', 'worker-steps': 'Steps', scaling: 'Scaling', contact: 'Contact' },
     names: {
       'home/heat': 'So hot',
       'home/coffee': 'Five more minutes',
@@ -106,6 +116,9 @@ export const achievementCopy = defineCopy<CatalogueCopy>({
       'async-chaos/pods-only': 'More pods',
       'async-chaos/on-time': 'Right on time',
       'async-chaos/minimum-team': 'Just enough',
+      'contact/unbelievable': "Don't believe you",
+      'contact/unreadable': 'Hieroglyphs',
+      'contact/shouting': 'No shouting',
     },
   },
 });

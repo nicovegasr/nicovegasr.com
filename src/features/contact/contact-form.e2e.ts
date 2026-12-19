@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ACHIEVEMENTS } from '@/shared/achievements/catalogue';
 
 // Turnstile stands in with a stub that has already passed: the real widget is Cloudflare's to test.
 const passedTurnstile = `
@@ -98,7 +99,10 @@ test('the mascot does not believe a made-up name, and sending stops on it', asyn
   await fillForm(page);
   await page.getByLabel('Nombre').fill('asdfgh');
   await page.getByLabel('Tu correo').focus();
-  await expect(page.getByText('no te creo')).toBeVisible();
+  await expect(page.getByText('no te creo', { exact: true })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: /Logros/ })).toContainText(
+    `1/${ACHIEVEMENTS.length}`,
+  );
 
   await page.getByRole('button', { name: 'Enviar' }).click();
 

@@ -8,6 +8,7 @@ import {
   readContactMessage,
   type ContactField,
 } from '@/features/contact/contact-message';
+import { unlockAchievements } from '@/shared/achievements/store';
 
 const FIELDS: readonly ContactField[] = ['name', 'email', 'message'];
 // How long the mascot waits after the last key before it says something.
@@ -65,6 +66,8 @@ const paintField = (form: HTMLFormElement, field: ContactField, painting: Painti
     if (remarkText.textContent !== text) remarkText.textContent = text;
     remark.hidden = doubt === undefined;
   }
+  // Each kind of remark is an easter egg: the first time the mascot says it, it unlocks an achievement.
+  if (doubt) unlockAchievements([`contact/${doubt}`]);
   return isValid && !isDoubtFailing;
 };
 
