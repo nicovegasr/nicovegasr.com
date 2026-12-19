@@ -5,7 +5,6 @@ const es = {
   metaDescription: 'Escribe a Nicolás Vegas: en qué te puede ayudar y un formulario para contarle tu proyecto.',
   kicker: '¿Hablamos?',
   hello: '¡hola!',
-  ideaThought: 'mmm…',
   lead: 'Si tienes una idea o un proyecto entre manos, cuéntamelo. Te respondo al correo que me dejes.',
   helpTitle: 'En qué puedo ayudarte',
   idea: {
@@ -20,7 +19,7 @@ const es = {
   },
   systemsTitle: 'Si ya tienes un sistema',
   helpLead: 'Problemas que ya he resuelto, con el resultado que dejaron.',
-  // The figures repeat the trail's explainers on the home page: change both together.
+  // Most figures repeat the trail's explainers on the home page: change both together.
   help: [
     {
       problem: '¿Un proceso por lotes que no termina?',
@@ -29,10 +28,10 @@ const es = {
       detail: 'Procesamiento asíncrono y por lotes que aguanta el volumen, con tests para poder seguir cambiándolo.',
     },
     {
-      problem: '¿Desplegar corta el servicio?',
-      result: '0 downtime',
-      caption: 'al desplegar una nueva versión',
-      detail: 'Cómo llega el código a producción: contenedores, CI/CD y despliegues en Kubernetes y OpenShift.',
+      problem: '¿Tu equipo despliega en Kubernetes sin saber qué pasa dentro?',
+      result: 'Visión',
+      caption: 'de cómo funciona, para todo el equipo de desarrollo',
+      detail: 'Explico cómo se despliega una aplicación y dónde mirar cuando una subida falla: pods, eventos y logs.',
     },
     {
       problem: '¿Un fallo que nadie sabe explicar?',
@@ -85,7 +84,6 @@ const es = {
   sent: 'Te respondo al correo que me has dejado.',
   failed: 'No se ha podido enviar. Prueba otra vez o escríbeme directamente a',
   verifying: 'Espera un momento a que termine la comprobación anti-spam.',
-  direct: 'También puedes escribirme directamente a',
 };
 
 const en: typeof es = {
@@ -93,7 +91,6 @@ const en: typeof es = {
   metaDescription: 'Write to Nicolás Vegas: what he can help you with and a form to tell him about your project.',
   kicker: 'Shall we talk?',
   hello: 'hi!',
-  ideaThought: 'hmm…',
   lead: 'If you have an idea or a project in hand, tell me about it. I will reply to the address you leave.',
   helpTitle: 'What I can help you with',
   idea: {
@@ -116,10 +113,10 @@ const en: typeof es = {
       detail: 'Asynchronous and batch processing that holds the volume, with tests so it can keep changing.',
     },
     {
-      problem: 'Deploying takes the service down?',
-      result: '0 downtime',
-      caption: 'when deploying a new version',
-      detail: 'How code reaches production: containers, CI/CD and deployments on Kubernetes and OpenShift.',
+      problem: 'Your team deploys to Kubernetes without knowing what happens inside?',
+      result: 'Insight',
+      caption: 'into how it works, for the whole development team',
+      detail: 'I explain how an application is deployed and where to look when a release fails: pods, events and logs.',
     },
     {
       problem: 'A failure nobody can explain?',
@@ -173,7 +170,6 @@ const en: typeof es = {
   sent: 'I will reply to the address you left.',
   failed: 'It could not be sent. Try again or write to me directly at',
   verifying: 'Wait a moment for the spam check to finish.',
-  direct: 'You can also write to me directly at',
 };
 
 export const contactCopy = defineCopy({ es, en });

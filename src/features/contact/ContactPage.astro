@@ -16,53 +16,52 @@ const copy = contactCopy(locale);
 ---
 
 <BaseLayout locale={locale} title={`${copy.title} — ${translate('site.title')}`} description={copy.metaDescription}>
-  <section class="intro contact-intro">
-    <div>
-      <p class="label">{copy.kicker}</p>
-      <h1>{copy.title}</h1>
-      <p class="lead">{copy.lead}</p>
-    </div>
-    <div class="greeter">
-      <span class="bubble">{copy.hello}</span>
-      <Mascot sheet="reactions" column={0} row={0} size={190} class="bob" />
-    </div>
-  </section>
-
   <div class="contact-layout">
-    <section class="help" aria-labelledby="contact-help">
-      <h2 id="contact-help">{copy.helpTitle}</h2>
-
-      <div class="idea">
-        <div class="thinker">
-          <span class="bubble is-thought">{copy.ideaThought}</span>
-          <Mascot sheet="reactions" column={0} row={1} size={120} />
+    <div class="help-column">
+      <section class="intro contact-intro">
+        <p class="label">{copy.kicker}</p>
+        <div class="title-row">
+          <h1>{copy.title}</h1>
+          <div class="greeter">
+            <span class="bubble">{copy.hello}</span>
+            <Mascot sheet="reactions" column={0} row={0} size={110} class="bob" />
+          </div>
         </div>
-        <p class="idea-kicker">{copy.idea.kicker}</p>
-        <h3 class="idea-title">{copy.idea.title}</h3>
-        <p class="idea-detail">{copy.idea.detail}</p>
-        <ol class="idea-steps">
-          {copy.idea.steps.map((step) => (
-            <li>{step}</li>
+        <p class="lead">{copy.lead}</p>
+      </section>
+
+      <section class="help" aria-labelledby="contact-help">
+        <h2 id="contact-help">{copy.helpTitle}</h2>
+
+        <div class="idea">
+          <p class="idea-kicker">{copy.idea.kicker}</p>
+          <h3 class="idea-title">{copy.idea.title}</h3>
+          <p class="idea-detail">{copy.idea.detail}</p>
+          <ol class="idea-steps">
+            {copy.idea.steps.map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+        </div>
+
+        <h3 class="systems-title">{copy.systemsTitle}</h3>
+        <p class="help-lead">{copy.helpLead}</p>
+        <ul class="cases">
+          {copy.help.map((item) => (
+            <li class="case">
+              <h3 class="problem">{item.problem}</h3>
+              <p class="proof">
+                <span class="result">{item.result}</span>
+                <span class="caption">{item.caption}</span>
+              </p>
+              <p class="detail">{item.detail}</p>
+            </li>
           ))}
-        </ol>
-      </div>
+        </ul>
+      </section>
+    </div>
 
-      <h3 class="systems-title">{copy.systemsTitle}</h3>
-      <p class="help-lead">{copy.helpLead}</p>
-      <ul class="cases">
-        {copy.help.map((item) => (
-          <li class="case">
-            <h3 class="problem">{item.problem}</h3>
-            <p class="proof">
-              <span class="result">{item.result}</span>
-              <span class="caption">{item.caption}</span>
-            </p>
-            <p class="detail">{item.detail}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-
+    <!-- The form stays on screen while the help scrolls beside it. -->
     <div class="form-column">
       <ContactForm locale={locale} copy={copy} />
     </div>
@@ -70,17 +69,21 @@ const copy = contactCopy(locale);
 </BaseLayout>
 
 <style>
-  .contact-intro {
+  /* The mascot waves beside the title, so the help starts higher. */
+  .title-row {
     display: flex;
     align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-8);
+    gap: var(--space-4);
+  }
+
+  .contact-intro .lead {
+    margin-top: var(--space-4);
   }
 
   .greeter {
     position: relative;
     flex-shrink: 0;
-    margin-bottom: calc(var(--space-4) * -1);
+    margin-bottom: -0.5rem;
   }
 
   .greeter::after {
@@ -88,7 +91,7 @@ const copy = contactCopy(locale);
     position: absolute;
     left: 50%;
     bottom: 10px;
-    width: 90px;
+    width: 60px;
     height: 12px;
     border-radius: 50%;
     background: rgb(10 10 10 / 0.12);
@@ -99,8 +102,8 @@ const copy = contactCopy(locale);
   /* The camp's speech bubbles: black, mono, with a little tail. */
   .bubble {
     position: absolute;
-    top: 4px;
-    right: -6px;
+    top: -12px;
+    right: -44px;
     padding: 4px 10px;
     border-radius: 8px;
     background: var(--color-ink);
@@ -118,17 +121,6 @@ const copy = contactCopy(locale);
     border: 6px solid transparent;
     border-top-color: var(--color-ink);
     border-bottom: 0;
-  }
-
-  .bubble.is-thought {
-    top: -6px;
-    right: auto;
-    left: -46px;
-  }
-
-  .bubble.is-thought::after {
-    left: auto;
-    right: 10px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -164,7 +156,24 @@ const copy = contactCopy(locale);
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: var(--space-12);
     align-items: start;
-    margin-top: var(--space-12);
+  }
+
+  .help {
+    margin-top: var(--space-8);
+  }
+
+  .form-column {
+    position: sticky;
+    top: 5.75rem;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100svh - 6.75rem);
+  }
+
+  /* On a short screen the card scrolls inside, so its button is never out of reach. */
+  .form-column > :global(*) {
+    flex: 0 1 auto;
+    min-height: 0;
   }
 
   .help h2 {
@@ -175,23 +184,12 @@ const copy = contactCopy(locale);
     position: relative;
     display: grid;
     gap: var(--space-3);
-    margin-top: var(--space-16);
+    margin-top: var(--space-6);
     padding: var(--space-8);
     border: 2px solid var(--color-raised-edge);
     border-radius: var(--radius-large);
     background: var(--color-accent);
     color: var(--color-accent-ink);
-  }
-
-  .thinker {
-    position: absolute;
-    top: -58px;
-    right: 18px;
-  }
-
-  .idea-title,
-  .idea-detail {
-    padding-right: 5.5rem;
   }
 
   .idea-kicker {
@@ -315,25 +313,15 @@ const copy = contactCopy(locale);
     color: var(--color-text-soft);
   }
 
-  @media (max-width: 600px) {
-    .greeter {
-      display: none;
-    }
-
-    .idea-title,
-    .idea-detail {
-      padding-right: 0;
-    }
-
-    .thinker {
-      right: 4px;
-    }
-  }
-
   @media (max-width: 860px) {
     .contact-layout {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-8);
+    }
+
+    .form-column {
+      position: static;
+      max-height: none;
     }
 
     .result {
