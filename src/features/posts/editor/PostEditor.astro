@@ -162,7 +162,10 @@ const file = `src/content/posts/${locale}/${slug}.md`;
         headers: { [POST_EDITOR_HEADER]: '1' },
       });
       if (!response.ok) return say('No se pudo cargar el post', true);
-      blocks = ((await response.json()) as { blocks: Block[] }).blocks;
+      const payload = (await response.json()) as { blocks?: Block[] };
+      // The middleware only reloads with the dev server: an older one answers in another shape.
+      if (!Array.isArray(payload.blocks)) return say('Reinicia npm run dev: el editor ha cambiado', true);
+      blocks = payload.blocks;
 
       // Pair each rendered element with its markdown block. If they do not line up, editing would write the
       // wrong place, so the editor refuses instead of guessing.
@@ -214,9 +217,16 @@ const file = `src/content/posts/${locale}/${slug}.md`;
       setTimeout(() => window.location.reload(), 1500);
     };
 
+    // A failure must say so, never leave "Cargando…" or "Guardando…" on screen.
+    const attempt = (action: () => Promise<void>) =>
+      action().catch((error: unknown) => {
+        console.error('[post-editor]', error);
+        say('Algo falló; mira la consola', true);
+      });
+
     main.addEventListener('click', () => {
-      if (document.documentElement.classList.contains('is-editing-post')) void save();
-      else void enter();
+      if (document.documentElement.classList.contains('is-editing-post')) void attempt(save);
+      else void attempt(enter);
     });
 
     exit.addEventListener('click', async () => {
@@ -238,7 +248,7 @@ const file = `src/content/posts/${locale}/${slug}.md`;
         document.documentElement.classList.contains('is-editing-post')
       ) {
         event.preventDefault();
-        void save();
+        void attempt(save);
       }
     });
   }
