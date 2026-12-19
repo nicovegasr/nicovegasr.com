@@ -1,6 +1,7 @@
 ---
 import { contactCopy } from './copy';
 import ContactForm from './components/ContactForm.astro';
+import Mascot from './components/Mascot.astro';
 import type { Locale } from '@/i18n/locale';
 import { getTranslator } from '@/i18n/translator';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -15,15 +16,38 @@ const copy = contactCopy(locale);
 ---
 
 <BaseLayout locale={locale} title={`${copy.title} — ${translate('site.title')}`} description={copy.metaDescription}>
-  <section class="intro">
-    <p class="label">{copy.kicker}</p>
-    <h1>{copy.title}</h1>
-    <p class="lead">{copy.lead}</p>
+  <section class="intro contact-intro">
+    <div>
+      <p class="label">{copy.kicker}</p>
+      <h1>{copy.title}</h1>
+      <p class="lead">{copy.lead}</p>
+    </div>
+    <div class="greeter">
+      <span class="bubble">{copy.hello}</span>
+      <Mascot sheet="reactions" column={0} row={0} size={190} class="bob" />
+    </div>
   </section>
 
   <div class="contact-layout">
     <section class="help" aria-labelledby="contact-help">
       <h2 id="contact-help">{copy.helpTitle}</h2>
+
+      <div class="idea">
+        <div class="thinker">
+          <span class="bubble is-thought">{copy.ideaThought}</span>
+          <Mascot sheet="reactions" column={0} row={1} size={120} />
+        </div>
+        <p class="idea-kicker">{copy.idea.kicker}</p>
+        <h3 class="idea-title">{copy.idea.title}</h3>
+        <p class="idea-detail">{copy.idea.detail}</p>
+        <ol class="idea-steps">
+          {copy.idea.steps.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ol>
+      </div>
+
+      <h3 class="systems-title">{copy.systemsTitle}</h3>
       <p class="help-lead">{copy.helpLead}</p>
       <ul class="cases">
         {copy.help.map((item) => (
@@ -46,6 +70,95 @@ const copy = contactCopy(locale);
 </BaseLayout>
 
 <style>
+  .contact-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .greeter {
+    position: relative;
+    flex-shrink: 0;
+    margin-bottom: calc(var(--space-4) * -1);
+  }
+
+  .greeter::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    width: 90px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgb(10 10 10 / 0.12);
+    transform: translateX(-50%);
+    z-index: -1;
+  }
+
+  /* The camp's speech bubbles: black, mono, with a little tail. */
+  .bubble {
+    position: absolute;
+    top: 4px;
+    right: -6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font: 700 var(--font-size-small) var(--font-family-mono);
+    white-space: nowrap;
+    z-index: 1;
+  }
+
+  .bubble::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    bottom: -6px;
+    border: 6px solid transparent;
+    border-top-color: var(--color-ink);
+    border-bottom: 0;
+  }
+
+  .bubble.is-thought {
+    top: -6px;
+    right: auto;
+    left: -46px;
+  }
+
+  .bubble.is-thought::after {
+    left: auto;
+    right: 10px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .greeter :global(.bob) {
+      animation: bob 2.6s ease-in-out infinite;
+      transform-origin: 50% 90%;
+    }
+
+    .greeter .bubble {
+      animation: pop 0.5s 0.3s both cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(-4deg) translateY(-3px);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4) translateY(8px);
+    }
+  }
+
   .contact-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -62,6 +175,81 @@ const copy = contactCopy(locale);
 
   .help h2 {
     font-size: var(--font-size-heading-2);
+  }
+
+  .idea {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-16);
+    padding: var(--space-8);
+    border: 2px solid var(--color-raised-edge);
+    border-radius: var(--radius-large);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  .thinker {
+    position: absolute;
+    top: -58px;
+    right: 18px;
+  }
+
+  .idea-title,
+  .idea-detail {
+    padding-right: 5.5rem;
+  }
+
+  .idea-kicker {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-meta);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .idea-title {
+    font-size: var(--font-size-heading-2);
+    line-height: var(--line-height-heading);
+  }
+
+  .idea-detail {
+    font-size: var(--font-size-lead);
+  }
+
+  .idea-steps {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .idea-steps li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: baseline;
+    font-weight: 600;
+    counter-increment: step;
+  }
+
+  .idea-steps li::before {
+    content: counter(step);
+    display: inline-grid;
+    place-items: center;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 50%;
+    background: var(--color-accent-ink);
+    color: var(--color-accent);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-small);
+  }
+
+  .systems-title {
+    margin-top: var(--space-12);
+    font-size: var(--font-size-heading-3);
   }
 
   .help-lead {
@@ -131,6 +319,21 @@ const copy = contactCopy(locale);
 
   .detail {
     color: var(--color-text-soft);
+  }
+
+  @media (max-width: 600px) {
+    .greeter {
+      display: none;
+    }
+
+    .idea-title,
+    .idea-detail {
+      padding-right: 0;
+    }
+
+    .thinker {
+      right: 4px;
+    }
   }
 
   @media (max-width: 860px) {

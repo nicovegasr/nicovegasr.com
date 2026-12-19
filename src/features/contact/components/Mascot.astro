@@ -1,0 +1,40 @@
+---
+// One pose of the mascot, cut from the camp's 3 × 2 sprite sheets.
+interface Props {
+  sheet: 'reactions' | 'desk';
+  column: 0 | 1 | 2;
+  row: 0 | 1;
+  size: number;
+  class?: string;
+}
+
+const SHEETS = {
+  reactions: '/images/camp/nico-reactions.webp',
+  desk: '/images/camp/nico-escritorio.webp',
+} as const;
+
+const { sheet, column, row, size, class: className } = Astro.props;
+const style = [
+  `--mascot-size: ${size}px`,
+  `background-image: url(${SHEETS[sheet]})`,
+  `background-position: ${column * 50}% ${row * 100}%`,
+].join('; ');
+---
+
+<span class:list={['mascot', className]} style={style} aria-hidden="true"></span>
+
+<style>
+  .mascot {
+    display: block;
+    width: var(--mascot-size);
+    height: var(--mascot-size);
+    background-repeat: no-repeat;
+    background-size: 300% 200%;
+    pointer-events: none;
+  }
+
+  /* Night, like the camp: the mascot dims a little instead of glowing on a dark page. */
+  :global(:root[data-theme='dark']) .mascot {
+    filter: brightness(0.88);
+  }
+</style>

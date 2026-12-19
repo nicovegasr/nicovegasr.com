@@ -3,6 +3,7 @@
 // Turnstile keeps bots out; its site key is public. Without one, Cloudflare's test key always passes.
 import type { ContactCopy } from '@/features/contact/copy';
 import { CONTACT_LIMITS } from '@/features/contact/contact-message';
+import Mascot from './Mascot.astro';
 import type { Locale } from '@/i18n/locale';
 import { AUTHOR } from '@/shared/discovery/author';
 
@@ -97,6 +98,7 @@ const mailto = `mailto:${AUTHOR.email}`;
   </form>
 
   <div class="sent" data-sent hidden tabindex="-1">
+    <Mascot sheet="desk" column={1} row={1} size={140} class="thumbs-up" />
     <p class="sent-title">{copy.sentTitle}</p>
     <p>{copy.sent}</p>
   </div>
@@ -187,6 +189,7 @@ const mailto = `mailto:${AUTHOR.email}`;
 
 <style>
   .form-card {
+    position: relative;
     display: grid;
     gap: var(--space-6);
     padding: var(--space-8);
@@ -194,6 +197,23 @@ const mailto = `mailto:${AUTHOR.email}`;
     border-radius: var(--radius-large);
     background: var(--color-raised-surface);
     box-shadow: 6px 6px 0 var(--color-accent);
+  }
+
+  .sent :global(.thumbs-up) {
+    justify-self: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sent :global(.thumbs-up) {
+      animation: cheer 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    }
+  }
+
+  @keyframes cheer {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.7);
+    }
   }
 
   .form-card h2 {

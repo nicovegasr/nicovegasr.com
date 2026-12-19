@@ -4,8 +4,21 @@ const es = {
   title: 'Contacto',
   metaDescription: 'Escribe a Nicolás Vegas: en qué te puede ayudar y un formulario para contarle tu proyecto.',
   kicker: '¿Hablamos?',
-  lead: 'Si tienes un proyecto entre manos, cuéntamelo. Te respondo al correo que me dejes.',
+  hello: '¡hola!',
+  ideaThought: 'mmm…',
+  lead: 'Si tienes una idea o un proyecto entre manos, cuéntamelo. Te respondo al correo que me dejes.',
   helpTitle: 'En qué puedo ayudarte',
+  idea: {
+    kicker: 'Si tienes una idea',
+    title: '¿Tienes una idea y no sabes por dónde empezar?',
+    detail: 'Te ayudo a convertirla en algo que funcione, aunque no sepas nada de tecnología.',
+    steps: [
+      'Entiendo qué necesitas, con tus palabras.',
+      'Te propongo lo más sencillo que lo resuelva, sin tecnología que no se justifique.',
+      'Lo construyo entero y lo pongo en marcha.',
+    ],
+  },
+  systemsTitle: 'Si ya tienes un sistema',
   helpLead: 'Problemas que ya he resuelto, con el resultado que dejaron.',
   // The figures repeat the trail's explainers on the home page: change both together.
   help: [
@@ -50,7 +63,7 @@ const es = {
   placeholders: {
     name: 'Cómo te llamas',
     email: 'Donde te respondo',
-    message: 'Qué tienes entre manos y en qué te puedo ayudar',
+    message: 'Una idea, un problema, un proyecto… cuéntamelo con tus palabras',
   },
   invalid: {
     name: 'Dime cómo te llamas.',
@@ -70,8 +83,21 @@ const en: typeof es = {
   title: 'Contact',
   metaDescription: 'Write to Nicolás Vegas: what he can help you with and a form to tell him about your project.',
   kicker: 'Shall we talk?',
-  lead: 'If you have a project in hand, tell me about it. I will reply to the address you leave.',
+  hello: 'hi!',
+  ideaThought: 'hmm…',
+  lead: 'If you have an idea or a project in hand, tell me about it. I will reply to the address you leave.',
   helpTitle: 'What I can help you with',
+  idea: {
+    kicker: 'If you have an idea',
+    title: 'Have an idea and do not know where to start?',
+    detail: 'I help you turn it into something that works, even if you know nothing about technology.',
+    steps: [
+      'I understand what you need, in your own words.',
+      'I propose the simplest thing that solves it, without technology it does not justify.',
+      'I build all of it and get it running.',
+    ],
+  },
+  systemsTitle: 'If you already have a system',
   helpLead: 'Problems I have already solved, with the result they left.',
   help: [
     {
@@ -116,7 +142,7 @@ const en: typeof es = {
   placeholders: {
     name: 'What is your name',
     email: 'Where I reply',
-    message: 'What you have in hand and how I can help',
+    message: 'An idea, a problem, a project… tell me in your own words',
   },
   invalid: {
     name: 'Tell me your name.',
