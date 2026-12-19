@@ -1,17 +1,3 @@
----
-// The text on the left of the scene: where on the trail, what it says and, at the end, the contact card.
-import type { AboutMeCopy } from '@/features/about-me/copy';
-import type { Locale } from '@/i18n/locale';
-import { buildPagePath } from '@/i18n/routes';
-
-interface Props {
-  locale: Locale;
-  copy: AboutMeCopy;
-}
-
-const { locale, copy } = Astro.props;
----
-
 <div class="panel" data-s="panel">
   <div class="panel-head">
     <span class="section">
@@ -54,28 +40,6 @@ const { locale, copy } = Astro.props;
       <span data-t="orgName"></span>
       <span aria-hidden="true">↗</span>
     </a>
-  </div>
-  <div data-if="showHire" class="contents">
-    <div class="contact" data-s="hireS">
-      <div class="contact-text">
-        <span class="contact-kicker">{copy.contact.kicker}</span>
-        <span class="contact-line">{copy.contact.text}</span>
-      </div>
-      <a class="contact-action" href={buildPagePath('contact', locale)}>
-        {copy.contact.action}
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.4"
-          aria-hidden="true"
-        >
-          <path d="M5 12h14M13 6l6 6-6 6"></path>
-        </svg>
-      </a>
-    </div>
   </div>
 </div>
 
@@ -204,52 +168,8 @@ const { locale, copy } = Astro.props;
     object-fit: contain;
   }
 
-  .contact {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-top: 22px;
-    padding: 20px 22px;
-    border: 2px solid var(--camp-edge);
-    border-radius: 14px;
-    background: var(--camp-card);
-    box-shadow: 6px 6px 0 var(--camp-accent);
-  }
-
-  .contact-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .contact-kicker {
-    color: var(--camp-soft);
-    font: 500 12px var(--font-family-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .contact-line {
-    font: 700 22px/1.2 var(--font-family-display);
-  }
-
-  .contact-action {
-    display: inline-flex;
-    align-self: flex-start;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 20px;
-    border-radius: 999px;
-    background: var(--camp-button);
-    color: var(--camp-button-ink);
-    font: 700 14px var(--font-family-mono);
-    text-decoration: none;
-  }
-
   .organization:focus-visible,
-  .document:focus-visible,
-  .contact-action:focus-visible {
+  .document:focus-visible {
     outline: 3px solid var(--camp-ink);
     outline-offset: 3px;
   }

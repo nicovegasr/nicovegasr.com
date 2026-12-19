@@ -38,7 +38,6 @@ const panelBindings = (panel: Panel, scene: ReturnType<typeof sceneAt>): Binding
   const enter = panel.enter;
   const fade = fixed(clamp01(enter * 1.3 - 0.3));
   const mark = panel.title === '' ? 0 : Math.round(clamp01((enter - 0.3) / 0.7) * 100);
-  const contact = panel.contact ?? 0;
   return {
     panel: `opacity:${scene === 'camp' ? 0 : 1}`,
     section: panel.section,
@@ -62,8 +61,6 @@ const panelBindings = (panel: Panel, scene: ReturnType<typeof sceneAt>): Binding
       aside: String(tag.aside),
       s: `opacity:${fixed(clamp01(enter * 3 - index * 0.25))}`,
     })),
-    showHire: panel.contact !== undefined,
-    hireS: `opacity:${fixed(contact)};transform:translateY(${px(16 * (1 - contact))})`,
     titleS:
       `font-size:${scene === 'staircase' || scene === 'moor' ? 40 : 52}px;` +
       `opacity:${fixed(enter)};transform:translateY(${px((1 - enter) * 18)})`,
@@ -82,16 +79,17 @@ const inTheRain = (pose: MascotPose): MascotPose =>
     ? pose
     : { ...pose, sheet: SPRITES.umbrella };
 
-/** The map at the top: a line `width` long (drawn in CampStage.astro), with a stop every `step` from `first`. */
-export const MAP = { width: 600, first: 20, step: 140 } as const;
+/** The map at the top: a line `width` long (drawn in CampStage.astro), with evenly spaced stops. */
+export const MAP = { width: 600, first: 20 } as const;
 
 const mapBindings = (T: number, stages: readonly string[], length: number): Bindings => {
   const reached = mapStage(T);
+  const step = (MAP.width - 2 * MAP.first) / (stages.length - 1);
   return {
     mapS: `opacity:${reached < 0 ? 0 : 1}`,
     mapFill: `width:${px(MAP.width * clamp01(T / length))}`,
     stages: stages.map((name, index) => {
-      const left = MAP.first + index * MAP.step;
+      const left = MAP.first + index * step;
       return {
         name,
         dot: `left:${left}px;background:${index <= reached ? PALETTE.accent : PALETTE.paper}`,

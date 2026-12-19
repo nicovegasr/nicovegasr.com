@@ -60,14 +60,16 @@ describe('a frame of the trail', () => {
     expect(values.sprite).toContain('nico-backend.webp');
   });
 
-  it('offers the contact card on arrival', () => {
-    const values = frameAt(TRAIL.moorWalkStart + moorStationsEnd() + 2.5);
-    expect(values).toMatchObject({ title: 'Llegada.', showHire: true });
+  it('ends at Frontend without GitHub activity', () => {
+    const frame = frameAt(trailLength(false), 'es', false);
+    expect(frame).toMatchObject({ title: 'Frontend', ghBoardS: 'display:none' });
+    expect(frame.stages).toHaveLength(4);
   });
 
   it('walks on to GitHub only when there are figures', () => {
     const at = TRAIL.moorWalkStart + githubStart() + 3;
-    expect(frameAt(at)).toMatchObject({ section: 'En GitHub', showHire: false });
+    expect(frameAt(TRAIL.moorWalkStart + moorStationsEnd())).toMatchObject({ title: 'Frontend' });
+    expect(frameAt(at)).toMatchObject({ section: 'En GitHub', title: 'Mi último año, en commits.' });
     expect(String(frameAt(at).ghBoardS)).toContain('display:block');
     expect(frameAt(TRAIL.moorWalkStart + moorStationsEnd() + 3, 'es', false).ghBoardS).toBe('display:none');
   });

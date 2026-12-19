@@ -17,13 +17,12 @@ import {
   type Panel,
   type ScenePaint,
 } from './scene-parts';
-import { MOOR, TRAIL, githubStart, moorStationsEnd } from './trail-timeline';
+import { MOOR, TRAIL, githubStart } from './trail-timeline';
 
-/** The moor: a walk past one signpost per skill area, the contact card and, at the end, GitHub. */
+/** The moor: a walk past one signpost per skill area and, at the end, GitHub. */
 
 type Titles = {
   readonly skills: string;
-  readonly arrival: string;
   readonly githubSection: string;
   readonly githubTitle: string;
 };
@@ -34,7 +33,6 @@ const strollAt = (time: number, hasGitHub: boolean): Stroll & { towardsGitHub: n
   const stations = MOOR.stations;
   const last = stations.length - 1;
   const at = (index: number) => stations[Math.min(Math.max(index, 0), last)] ?? 0;
-  const end = moorStationsEnd();
   let stroll: Stroll;
   if (time < MOOR.walk) {
     stroll = { x: lerp(MOOR.enterFrom, at(0), time / MOOR.walk), walking: true, station: -1, stop: -1, stopTime: 0 };
@@ -53,19 +51,12 @@ const strollAt = (time: number, hasGitHub: boolean): Stroll & { towardsGitHub: n
             stopTime: 0,
           };
   }
-  if (time > end) {
-    stroll = {
-      ...stroll,
-      x: at(last) + Math.min(1, (time - end) / MOOR.contactWalk) * MOOR.toContact,
-      walking: time < end + MOOR.contactWalk,
-      stop: -1,
-    };
-  }
   const towardsGitHub = hasGitHub && time > githubStart() ? ease(window01(time, githubStart(), MOOR.githubWalk)) : 0;
   if (towardsGitHub > 0) {
     stroll = {
       ...stroll,
-      x: lerp(at(last) + MOOR.toContact, MOOR.githubX, towardsGitHub),
+      x: lerp(at(last), MOOR.githubX, towardsGitHub),
+      stop: -1,
       walking: time < githubStart() + MOOR.githubWalk,
     };
   }
@@ -79,25 +70,12 @@ const panelAt = (
   titles: Titles,
   hasGitHub: boolean,
 ): Panel => {
-  const end = moorStationsEnd();
   if (hasGitHub && time > githubStart() + 1.6) {
     return {
       ...EMPTY_PANEL,
       section: titles.githubSection,
       title: titles.githubTitle,
       enter: window01(time, githubStart() + 1.6, 0.4),
-    };
-  }
-  if (time > end + MOOR.contactWalk) {
-    const contact =
-      window01(time, end + MOOR.contactShows, MOOR.contactFade) *
-      (hasGitHub ? 1 - window01(time, githubStart(), 0.4) : 1);
-    return {
-      ...EMPTY_PANEL,
-      section: titles.skills,
-      title: titles.arrival,
-      enter: window01(time, end + MOOR.contactWalk, 0.4),
-      ...(time > end + MOOR.contactShows && !(hasGitHub && time > githubStart() + 0.5) ? { contact } : {}),
     };
   }
   const area = skills[stroll.station];
@@ -137,11 +115,13 @@ export const moorScene = (
   const camera = Math.max(0, Math.min(worldWidth - STAGE.width, stroll.x - lead));
   const area = skills[stroll.station];
   const stop = skills[stroll.stop];
-  const arrived = time > moorStationsEnd() + MOOR.contactWalk && !stroll.walking;
   const explainer =
     stop === undefined ? undefined : explainerFor(stop.id, window01(stroll.stopTime, 0.35, 3.2), explainers);
+  const lastStop = !hasGitHub && stroll.stop === skills.length - 1;
   const card =
-    stop === undefined ? 0 : window01(stroll.stopTime, 0, 0.3) * (1 - window01(stroll.stopTime, MOOR.dwell - 0.3, 0.3));
+    stop === undefined
+      ? 0
+      : window01(stroll.stopTime, 0, 0.3) * (lastStop ? 1 : 1 - window01(stroll.stopTime, MOOR.dwell - 0.3, 0.3));
   const board = window01(time, githubStart() + 1.4, 0.5);
   const atDesk = hasGitHub ? deskPose(time, desk.down, desk.rain) : undefined;
 
@@ -151,22 +131,12 @@ export const moorScene = (
       y: MOOR.ground - FEET.y,
       scale: 1.2,
       face: atDesk?.face ?? 1,
-      sheet:
-        atDesk !== undefined
-          ? atDesk.sheet
-          : arrived
-            ? SPRITES.reactions
-            : area === undefined
-              ? SPRITES.walk
-              : skillCostume(area.id),
+      sheet: atDesk?.sheet ?? (area === undefined ? SPRITES.walk : skillCostume(area.id)),
       cell:
-        atDesk !== undefined
-          ? atDesk.cell
-          : arrived
-            ? spriteCell(REACTION.welcoming)
-            : stroll.walking
-              ? walkCell(T / 0.13)
-              : spriteCell(stroll.stop >= 0 && stroll.stopTime < 1.2 ? REACTION.welcoming : STANDING),
+        atDesk?.cell ??
+        (stroll.walking
+          ? walkCell(T / 0.13)
+          : spriteCell(stroll.stop >= 0 && stroll.stopTime < 1.2 ? REACTION.welcoming : STANDING)),
       visible: window01(time, 0, 0.3),
     }),
     panel: panelAt(time, stroll, skills, titles, hasGitHub),

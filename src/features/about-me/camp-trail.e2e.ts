@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { buildPagePath } from '@/i18n/routes';
 import { ACHIEVEMENTS } from '@/shared/achievements/catalogue';
 import type { Locale } from '@/i18n/locale';
-import { MOOR, contactAt, trailLength } from '@/features/about-me/components/camp-trail/scene/trail-timeline';
+import { TRAIL, trailLength } from '@/features/about-me/components/camp-trail/scene/trail-timeline';
 import { scrollShareAt } from '@/features/about-me/components/camp-trail/trail-scroll';
 
 const texts = {
@@ -49,20 +49,16 @@ for (const locale of ['es', 'en'] as const satisfies readonly Locale[]) {
       await expect(panelText(page, 'section')).toHaveText(texts[locale].contributions, { timeout: 5_000 });
     });
 
-    test('walks to what I know and ends with a way to get in touch', async ({ page }) => {
+    test('walks to what I know and ends at Frontend without a contact card', async ({ page }) => {
       await page.goto(buildPagePath('home', locale));
       await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);
       // The scene walks to the scroll position instead of jumping: a slow runner needs longer to get there.
-      await scrollTrailTo(page, 0.45);
+      await scrollTrailTo(page, scrollShareAt(TRAIL.moorWalkStart, trailLength(false)));
       await expect(panelText(page, 'section')).toHaveText(texts[locale].skills, { timeout: 15_000 });
 
-      // The build has no GitHub token: past the moment the contact card shows, the trail ends there.
-      await scrollTrailTo(page, scrollShareAt(contactAt() + MOOR.contactFade, trailLength(false)));
-      const contact = page.locator('[data-camp-stage]').getByRole('link', { name: texts[locale].contact });
-      await expect(contact).toBeVisible({ timeout: 15_000 });
-      // Visible is not enough: a card at opacity 0 is still visible to Playwright.
-      await expect(page.locator('[data-camp-stage] [data-s="hireS"]')).toHaveCSS('opacity', '1');
-      await expect(contact).toHaveAttribute('href', /^(\/en)?\/contacto?\/$/);
+      await scrollTrailTo(page, 1);
+      await expect(panelText(page, 'title')).toHaveText('Frontend', { timeout: 15_000 });
+      await expect(page.locator('[data-camp-stage]').getByRole('link', { name: texts[locale].contact })).toHaveCount(0);
     });
   });
 }
@@ -82,7 +78,7 @@ test('stops painting while the trail stands still, and starts again on the next 
   };
   await page.goto('/');
   await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);
-  await scrollTrailTo(page, 0.45);
+  await scrollTrailTo(page, scrollShareAt(TRAIL.moorWalkStart, trailLength(false)));
   await expect(panelText(page, 'section')).toHaveText(texts.es.skills, { timeout: 15_000 });
   await page.waitForTimeout(2_000);
   expect(await framesIn(1_000)).toBe(0);

@@ -1,7 +1,7 @@
 /**
  * The trail on its time axis T (in "seconds" of trail, driven by the scroll):
  * the camp postcard, the clouds, the descent through what I bring, the staircase of my journey
- * and the moor of what I know, with the contact card and, if there are figures, GitHub at the end.
+ * and the moor of what I know, with GitHub, if there are figures, at the end.
  */
 export const TRAIL = {
   /** The clouds start closing over the camp… */
@@ -22,7 +22,8 @@ export const TRAIL = {
 } as const;
 
 /** Total length of the trail; with GitHub there is one more stop. */
-export const trailLength = (hasGitHub: boolean): number => (hasGitHub ? 80 : 72);
+export const trailLength = (hasGitHub: boolean): number =>
+  TRAIL.moorWalkStart + moorStationsEnd() + (hasGitHub ? MOOR.githubWalk + 5 : 0);
 
 export type SceneName = 'camp' | 'descent' | 'staircase' | 'moor';
 
@@ -45,15 +46,7 @@ export const MOOR = {
   stations: [340, 760, 1180, 1600, 2020, 2440],
   /** Each station's signpost stands this far to the right of the mascot. */
   signOffset: 70,
-  /** After the last station the mascot walks a little further to the contact card. */
-  toContact: 220,
-  contactWalk: 1.4,
-  /** The contact card shows this long after the last station, and fades in over `contactFade`. */
-  contactShows: 1.6,
-  contactFade: 0.5,
-  /** The GitHub stop starts this long after the end of the stations… */
-  githubDelay: 5.2,
-  /** …at this x, with the board to its right. */
+  /** Position of the desk, with the board to its right. */
   githubX: 3260,
   githubWalk: 2.5,
   boardOffset: 140,
@@ -70,12 +63,9 @@ export const MOOR = {
 export const moorStationsEnd = (): number =>
   MOOR.walk + MOOR.stations.length * MOOR.dwell + (MOOR.stations.length - 1) * MOOR.walk;
 
-export const githubStart = (): number => moorStationsEnd() + MOOR.githubDelay;
+export const githubStart = moorStationsEnd;
 
-/** T at which the contact card shows (and the trail's end, without GitHub, has to leave room for it). */
-export const contactAt = (): number => TRAIL.moorWalkStart + moorStationsEnd() + MOOR.contactShows;
-
-/** The stage the map marks as reached: -1 at the camp, then descent, lake, staircase, moor and arrival. */
+/** The stage the map marks as reached: -1 at the camp, then descent, lake, staircase, moor and GitHub. */
 export const mapStage = (T: number): number => {
   const scene = sceneAt(T);
   if (scene === 'camp') return -1;

@@ -103,7 +103,6 @@ export type Panel = {
   readonly organization?: { readonly name: string; readonly url: string; readonly logo: string };
   readonly document?: { readonly label: string; readonly url: string };
   readonly tags?: readonly { readonly name: string; readonly aside: boolean }[];
-  readonly contact?: number;
 };
 
 export const EMPTY_PANEL: Panel = { section: '', counter: '', title: '', detail: '', enter: 1 };

@@ -25,7 +25,6 @@ export type TrailContent = {
     readonly contributions: string;
     readonly timeline: string;
     readonly skills: string;
-    readonly arrival: string;
     readonly githubSection: string;
     readonly githubTitle: string;
   };
@@ -33,7 +32,7 @@ export type TrailContent = {
   readonly milestones: readonly Milestone[];
   readonly skills: readonly SkillArea[];
   readonly explainers: AboutMeCopy['explainers'];
-  /** With GitHub figures the trail gets one more stop after the contact card. */
+  /** With GitHub figures the trail gets one more stop after the last skill. */
   readonly hasGitHub: boolean;
 };
 
@@ -58,12 +57,11 @@ export const buildTrailContent = (input: {
 }): TrailContent => ({
   greetings: input.copy.greetings,
   grumbles: input.copy.grumbles,
-  stages: input.copy.stages,
+  stages: input.hasGitHub ? [...input.copy.stages, 'GitHub'] : input.copy.stages,
   titles: {
     contributions: input.copy.contributionsTitle,
     timeline: input.copy.timelineTitle,
     skills: input.copy.skillsTitle,
-    arrival: input.copy.arrival,
     githubSection: input.copy.github.section,
     githubTitle: input.copy.github.title,
   },

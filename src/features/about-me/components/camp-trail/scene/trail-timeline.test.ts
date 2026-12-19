@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOOR, TRAIL, contactAt, githubStart, mapStage, moorStationsEnd, sceneAt, trailLength } from './trail-timeline';
+import { TRAIL, githubStart, mapStage, moorStationsEnd, sceneAt, trailLength } from './trail-timeline';
 
 describe('the trail timeline', () => {
   it('walks the scenes in order', () => {
@@ -18,17 +18,13 @@ describe('the trail timeline', () => {
     expect(mapStage(TRAIL.moorWalkStart + moorStationsEnd() + 0.1)).toBe(4);
   });
 
-  it('stops at six stations before the contact card and GitHub', () => {
+  it('stops at six stations before walking directly to GitHub', () => {
     expect(moorStationsEnd()).toBeCloseTo(31.8);
-    expect(githubStart()).toBeGreaterThan(moorStationsEnd());
-  });
-
-  it('leaves room for the contact card before the end', () => {
-    expect(contactAt() + MOOR.contactFade).toBeLessThan(trailLength(false));
+    expect(githubStart()).toBe(moorStationsEnd());
   });
 
   it('is long enough to reach GitHub when there are figures', () => {
-    expect(trailLength(false)).toBe(72);
+    expect(trailLength(false)).toBe(TRAIL.moorWalkStart + moorStationsEnd());
     expect(trailLength(true)).toBeGreaterThan(TRAIL.moorWalkStart + githubStart() + 3);
   });
 });
