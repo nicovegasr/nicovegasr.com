@@ -8,17 +8,22 @@ const PLACEHOLDER_WORDS = ['test', 'prueba', 'asdf', 'qwerty', 'aaaa', 'xxx', 'n
 const PLACEHOLDER_DOMAINS = ['example.com', 'ejemplo.com', 'test.com', 'x.com', 'a.com', 'asdf.com', 'mail.com'];
 
 const REPEATED_CHARACTER = /(.)\1{3,}/u;
-const DIGIT = /\d/;
 // Five consonants in a row hardly happen in Spanish or English words, and always when a hand slides on a keyboard.
 const KEYBOARD_MASH = /[bcdfghjklmnñpqrstvwxz]{5,}/iu;
 const LETTER = /\p{L}/u;
+// Letters, accents, spaces, apostrophes, hyphens and dots: what real names are made of.
+const NAME_CHARACTERS = /^[\p{L}\p{M}' .-]+$/u;
+const LONGEST_BELIEVABLE_NAME = 40;
+const MOST_WORDS_IN_A_NAME = 5;
 
 const isPlaceholderWord = (text: string): boolean =>
   PLACEHOLDER_WORDS.some((word) => text.toLowerCase().replace(/[^a-z]/g, '') === word);
 
 const doubtAboutName = (name: string): Doubt | undefined =>
-  DIGIT.test(name) ||
+  !NAME_CHARACTERS.test(name) ||
   !LETTER.test(name) ||
+  name.length > LONGEST_BELIEVABLE_NAME ||
+  name.split(/\s+/).length > MOST_WORDS_IN_A_NAME ||
   REPEATED_CHARACTER.test(name) ||
   KEYBOARD_MASH.test(name) ||
   isPlaceholderWord(name)

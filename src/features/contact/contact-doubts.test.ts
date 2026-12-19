@@ -6,7 +6,17 @@ describe('doubtAbout', () => {
     expect(doubtAbout('name', name)).toBeUndefined();
   });
 
-  it.each(['asdf', 'Test', 'Pepe123', 'aaaaaa', 'sdfghjk', '!!!', 'nombre'])('doubts the name %s', (name) => {
+  it.each([
+    'asdf',
+    'Test',
+    'Pepe123',
+    'aaaaaa',
+    'sdfghjk',
+    '!!!',
+    'nombre',
+    'limpiar · 🔴 se está yendo de madre) y',
+    'el que lo lea es tonto y además lo sabe',
+  ])('doubts the name %s', (name) => {
     expect(doubtAbout('name', name)).toBe('unbelievable');
   });
 
@@ -14,12 +24,17 @@ describe('doubtAbout', () => {
     expect(doubtAbout('email', email)).toBeUndefined();
   });
 
-  it.each(['test@gmail.com', 'ana@example.com', 'ada@ejemplo.com', 'a@x.com', 'qwerty@yahoo.es', 'aaaa@b.co'])(
-    'doubts the address %s',
-    (email) => {
-      expect(doubtAbout('email', email)).toBe('unbelievable');
-    },
-  );
+  it.each([
+    'aasdkslandksnald',
+    'test@gmail.com',
+    'ana@example.com',
+    'ada@ejemplo.com',
+    'a@x.com',
+    'qwerty@yahoo.es',
+    'aaaa@b.co',
+  ])('doubts the address %s', (email) => {
+    expect(doubtAbout('email', email)).toBe('unbelievable');
+  });
 
   it('reads an ordinary message without remarks', () => {
     expect(doubtAbout('message', 'Tengo una idea para una app de reservas y no sé por dónde empezar.')).toBeUndefined();

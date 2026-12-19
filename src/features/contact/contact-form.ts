@@ -9,6 +9,8 @@ import {
 } from '@/features/contact/contact-message';
 
 const FIELDS: readonly ContactField[] = ['name', 'email', 'message'];
+// How long the mascot waits after the last key before it says something.
+const REMARK_DELAY_MS = 600;
 
 type TurnstileWindow = Window & { turnstile?: { reset: () => void } };
 
@@ -24,8 +26,11 @@ const doubtText = (form: HTMLFormElement, doubt: Doubt): string => {
   return texts[doubt] ?? '';
 };
 
-/** Paints one field: tick when right, error once touched, the mascot's remark when it doubts. */
-const paintField = (form: HTMLFormElement, field: ContactField, touched: boolean): boolean => {
+/**
+ * Paints one field: tick when right, error once touched, and the mascot's remark when it doubts what it reads,
+ * right or wrong. Remarks come once the field is touched or the visitor pauses typing.
+ */
+const paintField = (form: HTMLFormElement, field: ContactField, touched: boolean, remarks = touched): boolean => {
   const container = form.querySelector<HTMLElement>(`[data-field="${field}"]`);
   const control = controlOf(form, field);
   if (!container || !control) return true;
@@ -37,9 +42,9 @@ const paintField = (form: HTMLFormElement, field: ContactField, touched: boolean
   const error = container.querySelector<HTMLElement>('[data-error]');
   if (error) error.hidden = !showsError;
 
-  const doubt = touched && isValid ? doubtAbout(field, control.value) : undefined;
+  const doubt = remarks ? doubtAbout(field, control.value) : undefined;
   // A tick beside "I don't believe you" would contradict the mascot.
-  if (doubt) container.dataset.state = 'doubted';
+  if (doubt && isValid) container.dataset.state = 'doubted';
   const remark = container.querySelector<HTMLElement>('[data-doubt]');
   const remarkText = container.querySelector<HTMLElement>('[data-doubt-text]');
   if (remark && remarkText) {
@@ -106,6 +111,7 @@ const post = async (form: HTMLFormElement) => {
 
 export const setUpContactForm = (form: HTMLFormElement) => {
   const touched = new Set<ContactField>();
+  const pendingRemarks = new Map<ContactField, number>();
 
   FIELDS.forEach((field) => {
     const control = controlOf(form, field);
@@ -116,6 +122,11 @@ export const setUpContactForm = (form: HTMLFormElement) => {
     control?.addEventListener('input', () => {
       if (field === 'message') paintCounter(form);
       paintField(form, field, touched.has(field));
+      window.clearTimeout(pendingRemarks.get(field));
+      pendingRemarks.set(
+        field,
+        window.setTimeout(() => paintField(form, field, touched.has(field), true), REMARK_DELAY_MS),
+      );
     });
   });
 
