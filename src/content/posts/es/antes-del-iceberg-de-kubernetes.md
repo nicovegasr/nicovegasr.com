@@ -26,9 +26,9 @@ Iré escribiendo artículos para obligarme un poquito más a mantener la constan
 
 Kubernetes es una locura. Literalmente existe el concepto del iceberg de Kubernetes, que refleja bastante bien la cantidad de conceptos y tecnologías que hay detrás.
 
-Y por si fuera poco, es un ecosistema que está en constante evolución. Aparecen nuevas APIs, otras dejan de evolucionar y algunos componentes terminan desapareciendo, como hemos visto con Ingress NGINX y la transición hacia Gateway API.
+Y por si fuera poco, es un ecosistema que está en constante evolución. Aparecen nuevas APIs, otras dejan de evolucionar y algunos componentes terminan desapareciendo, como hemos visto con la [retirada de Ingress NGINX](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/) y la transición hacia Gateway API.
 
-Lo curioso es que mantenerse actualizado no es únicamente una cuestión técnica, sino también económica. Por ejemplo, en AWS, mantener un clúster de Kubernetes con una versión fuera del periodo de soporte estándar puede multiplicar por seis su coste de gestión.
+Lo curioso es que mantenerse actualizado no es únicamente una cuestión técnica, sino también económica. Por ejemplo, en AWS, mantener un clúster de Kubernetes con una versión fuera del periodo de soporte estándar puede multiplicar por seis su coste de gestión: [0,60 $ por clúster y hora en soporte extendido frente a 0,10 $ en el estándar](https://aws.amazon.com/eks/pricing/).
 
 Es decir, no solo tienes que aprender Kubernetes, sino que también tienes que mantenerte al día con su evolución.
 
@@ -61,7 +61,7 @@ De hecho, podemos comprobarlo nosotros mismos. Si tenemos una aplicación escuch
 lsof -iTCP:8080 -sTCP:LISTEN -nP
 ```
 
-Esto nos permite identificar qué proceso está escuchando en ese puerto.
+Esto nos permite identificar qué proceso está escuchando en ese puerto. Si te interesa qué significa cada puerto abierto y quién puede llegar a él, lo cuento en [¿quién puede entrar por los puertos de tu ordenador?](/blog/que-esta-escuchando-tu-ordenador/).
 
 También podemos utilizar el comando `top` para observar los procesos que se están ejecutando en nuestro ordenador y los recursos que están consumiendo.
 
@@ -234,7 +234,7 @@ Hay un detalle interesante en este comando.
 
 ¿Por qué tenemos que especificar dos veces el puerto 8080?
 
-Porque, utilizando la configuración habitual de red de Docker, nuestro contenedor dispone de su propio entorno de red.
+Porque, utilizando la configuración habitual de red de Docker, nuestro contenedor dispone de su propio entorno de red (lo explico en la píldora de [redes en Docker](/pildoras/docker/redes/)).
 
 El primer puerto corresponde a nuestra máquina y el segundo al contenedor.
 
@@ -489,3 +489,12 @@ En el próximo artículo empezaremos a profundizar en la arquitectura de Kuberne
 Todavía no hemos creado nuestro primer Pod y ya tenemos un montón de cosas que aprender.
 
 Ahora sí, empieza el iceberg :)
+
+## Fuentes
+
+- Kubernetes: [Overview](https://kubernetes.io/docs/concepts/overview/) y [Controllers](https://kubernetes.io/docs/concepts/architecture/controller/) (estado deseado y bucles de control).
+- Kubernetes Blog: [Ingress NGINX Retirement: What You Need to Know](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/).
+- AWS: [Amazon EKS Pricing](https://aws.amazon.com/eks/pricing/) y [ciclo de vida de las versiones de Kubernetes en EKS](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html).
+- Linux man-pages: [namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html) y [cgroups(7)](https://man7.org/linux/man-pages/man7/cgroups.7.html).
+- Docker: [Port publishing and mapping](https://docs.docker.com/engine/network/port-publishing/).
+- Linux Foundation: [Certified Kubernetes Application Developer (CKAD)](https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/).

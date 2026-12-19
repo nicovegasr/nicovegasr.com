@@ -169,8 +169,14 @@ p {
 }
 
 .prose img {
+  display: block;
   max-width: 100%;
   height: auto;
+  /* Tall infographics stay within one screen; a tap opens them at full size. */
+  max-height: 85vh;
+  width: auto;
+  margin-inline: auto;
+  cursor: zoom-in;
 }
 
 .prose h2 {
@@ -270,7 +276,8 @@ p {
 
 /* Saltos de página: dejan sitio a la cabecera fija. */
 .post-search,
-.post-list {
+.post-list,
+.prose h2 {
   scroll-margin-top: 7rem;
 }
 

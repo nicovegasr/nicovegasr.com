@@ -14,6 +14,9 @@ const es = {
   updated: 'Actualizado',
   image: 'Imagen',
   alsoPublishedOn: 'Publicado también en',
+  contents: 'En este artículo',
+  closeImage: 'Cerrar imagen',
+  enlargedImage: 'Imagen ampliada',
 };
 
 const en = {
@@ -31,6 +34,9 @@ const en = {
   updated: 'Updated',
   image: 'Image',
   alsoPublishedOn: 'Also published on',
+  contents: 'In this article',
+  closeImage: 'Close image',
+  enlargedImage: 'Enlarged image',
 };
 
 export const postsCopy = defineCopy({ es, en });

@@ -55,8 +55,11 @@ type PostSource = {
   markdown: string;
 };
 
+export type PostSection = { readonly slug: string; readonly text: string };
+
 type RenderablePost = PostSource & {
   Content: Awaited<ReturnType<typeof render>>['Content'];
+  sections: readonly PostSection[];
 };
 
 const findHostedPostEntry = async (
@@ -92,8 +95,10 @@ export const findRenderablePost = async (locale: Locale, slug: string): Promise<
     return null;
   }
 
-  const { Content } = await render(found.entry);
-  return { post: found.post, markdown: found.entry.body ?? '', Content };
+  const { Content, headings } = await render(found.entry);
+  // Only the second-level headings: they are the article's sections, the ones its index lists.
+  const sections = headings.filter((heading) => heading.depth === 2).map(({ slug, text }) => ({ slug, text }));
+  return { post: found.post, markdown: found.entry.body ?? '', Content, sections };
 };
 
 const RELATED_POSTS_LIMIT = 3;

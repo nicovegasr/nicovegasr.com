@@ -10,6 +10,8 @@ import PostMeta from './components/PostMeta.astro';
 import PostTitle from './components/PostTitle.astro';
 import RelatedPosts from './components/RelatedPosts.astro';
 import CopyableCode from './components/CopyableCode.astro';
+import PostContents from './components/PostContents.astro';
+import ImageZoom from './components/ImageZoom.astro';
 import { findRelatedPosts, findRenderablePost } from './post-repository';
 import { postsCopy } from './copy';
 
@@ -25,7 +27,10 @@ if (renderable === null) {
   throw new Error(`Post not found: ${locale}/${slug}`);
 }
 
-const { post, markdown, Content } = renderable;
+const { post, markdown, Content, sections } = renderable;
+// Short pieces read fine without an index; long ones get a map of their sections.
+const MIN_SECTIONS_FOR_CONTENTS = 4;
+const hasContents = sections.length >= MIN_SECTIONS_FOR_CONTENTS;
 const relatedPosts = await findRelatedPosts(locale, post.slug);
 const copy = postsCopy(locale);
 const syndicatedCopy = post.syndication?.url
@@ -69,11 +74,17 @@ const articleGraph = buildArticleGraph({
     <link rel="alternate" type="text/markdown" href={toAbsoluteUrl(buildBlogPostMarkdownPath(locale, post.slug))} />
     <JsonLd node={articleGraph} />
   </Fragment>
-  <article class="reveal">
+  <div class="reading-progress" aria-hidden="true"></div>
+  <article class:list={['reveal', 'post-layout', { 'has-contents': hasContents }]}>
     <header class="article-header">
       <PostTitle title={post.title} markdown={markdown} locale={locale} />
       <PostMeta post={post} />
     </header>
+    {hasContents && (
+      <aside class="contents-column">
+        <PostContents sections={sections} label={copy.contents} />
+      </aside>
+    )}
     <CopyableCode locale={locale}>
       <Content />
     </CopyableCode>
@@ -86,10 +97,80 @@ const articleGraph = buildArticleGraph({
       </p>
     )}
   </article>
+  <ImageZoom label={copy.enlargedImage} closeLabel={copy.closeImage} />
   <RelatedPosts posts={relatedPosts} locale={locale} />
 </BaseLayout>
 
 <style>
+  /* Long articles: the text keeps a comfortable line length and the index rides beside it. */
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--content-width-reading));
+    column-gap: var(--space-12);
+  }
+
+  /* Children come from other components, so the scoped selector would not reach them. */
+  .post-layout > :global(*) {
+    grid-column: 1;
+  }
+
+  .post-layout :global(.prose) {
+    max-width: none;
+  }
+
+  .contents-column {
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 68rem) {
+    .post-layout.has-contents {
+      grid-template-columns: minmax(0, var(--content-width-reading)) minmax(12rem, 1fr);
+    }
+
+    .post-layout.has-contents > .contents-column {
+      grid-column: 2;
+      grid-row: 2 / span 2;
+      margin-top: 0;
+    }
+  }
+
+  /* The index stays whole, never scrolling inside itself: it follows the reader only where it fits on screen. */
+  @media (min-width: 68rem) and (min-height: 46rem) {
+    .post-layout.has-contents .contents-column :global(.post-contents) {
+      position: sticky;
+      top: calc(var(--space-12) + var(--space-8));
+    }
+  }
+
+  /* A thin bar that fills as the page scrolls; browsers without scroll timelines simply do not show it. */
+  .reading-progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .reading-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      height: 3px;
+      background: var(--color-accent);
+      transform-origin: 0 50%;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes reading-progress {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
+  }
+
   .syndication {
     margin-top: var(--space-8);
     padding-top: var(--space-4);
