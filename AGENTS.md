@@ -11,3 +11,4 @@
   documentation; drafts, proposals and any other working material live in the
   studio repository.
 - Run `MOCK_CONTACT=success npm run dev` to submit `/contacto/` or `/en/contact/` locally without sending email (dev server only).
+- Under `npm run dev`, each post has a local editor (floating "Editar" button, bottom right) that rewrites its markdown body; it never reaches the build, and `post-editor.e2e.ts` checks that against the built site.

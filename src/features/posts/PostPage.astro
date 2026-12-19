@@ -12,6 +12,7 @@ import RelatedPosts from './components/RelatedPosts.astro';
 import CopyableCode from './components/CopyableCode.astro';
 import PostContents from './components/PostContents.astro';
 import ImageZoom from './components/ImageZoom.astro';
+import PostEditor from '@/features/posts/editor/PostEditor.astro';
 import { findRelatedPosts, findRenderablePost } from './post-repository';
 import { postsCopy } from './copy';
 
@@ -98,6 +99,8 @@ const articleGraph = buildArticleGraph({
     )}
   </article>
   <ImageZoom label={copy.enlargedImage} closeLabel={copy.closeImage} />
+  {/* Local editing only: the static build never renders it. */}
+  {import.meta.env.DEV && <PostEditor locale={locale} slug={post.slug} />}
   <RelatedPosts posts={relatedPosts} locale={locale} />
 </BaseLayout>
 

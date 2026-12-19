@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 import sitemap from '@astrojs/sitemap';
+import { postEditor } from './src/features/posts/editor/post-editor-integration';
 
 const siteUrl = 'https://nicovegasr.com';
 
@@ -35,6 +36,7 @@ export default defineConfig({
   },
 
   integrations: [
+    postEditor(),
     {
       name: 'contact-preview',
       hooks: {

@@ -1,0 +1,384 @@
+---
+// Local-only editor: corrects a post on the page itself, block by block. PostPage renders it only under `astro dev`.
+import type { Locale } from '@/i18n/locale';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const file = `src/content/posts/${locale}/${slug}.md`;
+---
+
+<div class="post-editor" data-post-editor data-locale={locale} data-slug={slug} data-file={file}>
+  <div class="actions">
+    <span class="status" data-status role="status"></span>
+    <button type="button" class="secondary" data-exit hidden>
+      Salir
+    </button>
+    <button type="button" class="primary" data-main>
+      ✎ Editar
+    </button>
+  </div>
+
+  <dialog class="confirm" data-confirm aria-labelledby="post-editor-question">
+    <form method="dialog">
+      <p id="post-editor-question" data-question></p>
+      <div class="confirm-actions">
+        <button type="submit" value="cancel" class="secondary">
+          Cancelar
+        </button>
+        <button type="submit" value="accept" class="primary" data-accept></button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  import { POST_EDITOR_ENDPOINT, POST_EDITOR_HEADER } from '@/features/posts/editor/post-editor-contract';
+
+  type Kind = 'heading' | 'paragraph' | 'list' | 'code' | 'table' | 'quote' | 'rule';
+  type Block = { kind: Kind; source: string };
+
+  const SAVED_FLAG = 'post-editor:saved';
+  // Which rendered elements each markdown block can become. Code blocks come wrapped by the copy button.
+  const RENDERS_AS: Record<Kind, (element: Element) => boolean> = {
+    heading: (element) => /^H[1-6]$/.test(element.tagName),
+    paragraph: (element) => ['P', 'FIGURE'].includes(element.tagName),
+    list: (element) => ['UL', 'OL'].includes(element.tagName),
+    code: (element) => element.tagName === 'PRE' || element.hasAttribute('data-copy-block'),
+    table: (element) => element.tagName === 'TABLE' || element.querySelector(':scope > table') !== null,
+    quote: (element) => element.tagName === 'BLOCKQUOTE',
+    rule: (element) => element.tagName === 'HR',
+  };
+
+  function setUpPostEditor() {
+    const root = document.querySelector<HTMLElement>('[data-post-editor]');
+    const prose = document.querySelector<HTMLElement>('.prose');
+    if (!root || !prose || root.dataset.ready) return;
+    root.dataset.ready = 'true';
+
+    const main = root.querySelector<HTMLButtonElement>('[data-main]')!;
+    const exit = root.querySelector<HTMLButtonElement>('[data-exit]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const confirm = root.querySelector<HTMLDialogElement>('[data-confirm]')!;
+    const { locale = '', slug = '', file = '' } = root.dataset;
+
+    let blocks: Block[] = [];
+    const elements = new Map<Element, number>();
+    const drafts = new Map<number, HTMLTextAreaElement>();
+
+    const say = (text: string, isError = false) => {
+      status.textContent = text;
+      status.toggleAttribute('data-error', isError);
+    };
+    const changedCount = () =>
+      [...drafts].filter(([index, draft]) => draft.value.trim() !== blocks[index]?.source.trim()).length;
+    const refreshMain = () => {
+      const count = changedCount();
+      main.textContent = count > 0 ? `Guardar (${count})` : 'Guardar';
+      main.disabled = count === 0;
+    };
+
+    // Saving rewrites the file and the dev server reloads the page: the confirmation survives the reload.
+    if (sessionStorage.getItem(SAVED_FLAG) === slug) {
+      sessionStorage.removeItem(SAVED_FLAG);
+      say('Guardado ✓');
+      setTimeout(() => say(''), 4000);
+    }
+
+    const ask = (question: string, accept: string): Promise<boolean> =>
+      new Promise((resolve) => {
+        root.querySelector('[data-question]')!.textContent = question;
+        root.querySelector('[data-accept]')!.textContent = accept;
+        confirm.returnValue = '';
+        confirm.addEventListener('close', () => resolve(confirm.returnValue === 'accept'), { once: true });
+        confirm.showModal();
+      });
+
+    const fit = (draft: HTMLTextAreaElement) => {
+      draft.style.height = 'auto';
+      draft.style.height = `${draft.scrollHeight + 2}px`;
+    };
+
+    const closeDraft = (index: number) => {
+      const draft = drafts.get(index);
+      draft?.nextElementSibling?.removeAttribute('hidden');
+      draft?.remove();
+      drafts.delete(index);
+      refreshMain();
+    };
+
+    const openDraft = (element: HTMLElement, index: number) => {
+      const block = blocks[index];
+      if (!block || drafts.has(index)) return;
+      const draft = document.createElement('textarea');
+      draft.className = `post-editor-draft is-${block.kind}`;
+      draft.value = block.source;
+      // One row to start with: fit() then grows it to the block's real height.
+      draft.rows = 1;
+      draft.setAttribute('aria-label', 'Markdown del bloque');
+      draft.addEventListener('input', () => {
+        fit(draft);
+        draft.toggleAttribute('data-changed', draft.value.trim() !== block.source.trim());
+        refreshMain();
+      });
+      draft.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeDraft(index);
+        }
+      });
+      element.before(draft);
+      element.hidden = true;
+      drafts.set(index, draft);
+      fit(draft);
+      draft.focus();
+    };
+
+    const onProseClick = (event: MouseEvent) => {
+      const element = (event.target as HTMLElement).closest<HTMLElement>('.prose > *');
+      const index = element ? elements.get(element) : undefined;
+      if (!element || index === undefined) return;
+      // While editing, a click corrects text: links do not navigate and images do not zoom.
+      event.preventDefault();
+      event.stopPropagation();
+      openDraft(element, index);
+    };
+
+    const leave = () => {
+      [...drafts.keys()].forEach(closeDraft);
+      prose.removeEventListener('click', onProseClick, true);
+      document.documentElement.classList.remove('is-editing-post');
+      exit.hidden = true;
+      main.disabled = false;
+      main.textContent = '✎ Editar';
+    };
+
+    const enter = async () => {
+      say('Cargando…');
+      const response = await fetch(`${POST_EDITOR_ENDPOINT}?locale=${locale}&slug=${slug}`, {
+        headers: { [POST_EDITOR_HEADER]: '1' },
+      });
+      if (!response.ok) return say('No se pudo cargar el post', true);
+      blocks = ((await response.json()) as { blocks: Block[] }).blocks;
+
+      // Pair each rendered element with its markdown block. If they do not line up, editing would write the
+      // wrong place, so the editor refuses instead of guessing.
+      const rendered = [...prose.children].filter((element) => !element.classList.contains('post-editor-draft'));
+      const mismatch = rendered.findIndex(
+        (element, index) => !blocks[index] || !RENDERS_AS[blocks[index].kind](element),
+      );
+      if (rendered.length !== blocks.length || mismatch !== -1) {
+        console.warn('[post-editor] blocks do not line up', {
+          rendered: rendered.length,
+          blocks: blocks.length,
+          mismatch,
+        });
+        return say('No puedo emparejar el texto con el markdown', true);
+      }
+      elements.clear();
+      rendered.forEach((element, index) => elements.set(element, index));
+
+      say('');
+      document.documentElement.classList.add('is-editing-post');
+      prose.addEventListener('click', onProseClick, true);
+      exit.hidden = false;
+      refreshMain();
+    };
+
+    const save = async () => {
+      const edits = [...drafts]
+        .filter(([index, draft]) => draft.value.trim() !== blocks[index]?.source.trim())
+        .map(([index, draft]) => ({ index, source: draft.value }));
+      if (edits.length === 0) return;
+      if (
+        !(await ask(`¿Guardar ${edits.length} ${edits.length === 1 ? 'cambio' : 'cambios'} en ${file}?`, 'Guardar'))
+      ) {
+        return;
+      }
+      say('Guardando…');
+      const response = await fetch(POST_EDITOR_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', [POST_EDITOR_HEADER]: '1' },
+        body: JSON.stringify({ locale, slug, blockCount: blocks.length, edits }),
+      });
+      if (!response.ok) {
+        const { error } = (await response.json().catch(() => ({}))) as { error?: string };
+        return say(error ?? 'No se pudo guardar', true);
+      }
+      sessionStorage.setItem(SAVED_FLAG, slug);
+      say('Guardado ✓');
+      // The dev server reloads the page when the file changes; this covers the case where it does not.
+      setTimeout(() => window.location.reload(), 1500);
+    };
+
+    main.addEventListener('click', () => {
+      if (document.documentElement.classList.contains('is-editing-post')) void save();
+      else void enter();
+    });
+
+    exit.addEventListener('click', async () => {
+      const count = changedCount();
+      if (
+        count > 0 &&
+        !(await ask(`¿Descartar ${count} ${count === 1 ? 'cambio' : 'cambios'} sin guardar?`, 'Descartar'))
+      ) {
+        return;
+      }
+      leave();
+    });
+
+    // Cmd/Ctrl+S saves while editing, as in any editor.
+    document.addEventListener('keydown', (event) => {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key === 's' &&
+        document.documentElement.classList.contains('is-editing-post')
+      ) {
+        event.preventDefault();
+        void save();
+      }
+    });
+  }
+
+  setUpPostEditor();
+  document.addEventListener('astro:page-load', setUpPostEditor);
+</script>
+
+<!-- Inline, so these styles exist only where the editor renders (dev) and never enter the build CSS. -->
+<style is:inline>
+  /* A quill: the nib's tip is where the click lands. */
+  html.is-editing-post {
+    --post-editor-quill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M30 2C22 3 14 9 10 17l-2 5 1 1 5-2C22 17 28 10 30 2z' fill='%23161616' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M27 5 12 19' stroke='%23d4ff3a' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M9 22 3 30l8-5' fill='%23161616' stroke='%23fff' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E")
+      3 30;
+  }
+
+  html.is-editing-post .prose,
+  html.is-editing-post .prose *,
+  html.is-editing-post .post-editor-draft {
+    cursor: var(--post-editor-quill), text;
+  }
+
+  html.is-editing-post .prose > :not(.post-editor-draft):hover {
+    outline: 1px dashed color-mix(in srgb, var(--color-ink) 40%, transparent);
+    outline-offset: 6px;
+    border-radius: 2px;
+  }
+
+  /* A block being corrected keeps the article's own type, so it reads as the page, not as a form. */
+  .post-editor-draft {
+    display: block;
+    width: calc(100% + 1.5rem);
+    margin-inline: -0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-left: 3px solid color-mix(in srgb, var(--color-ink) 25%, transparent);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-accent) 10%, var(--color-paper));
+    color: var(--color-ink);
+    font: inherit;
+    line-height: inherit;
+    resize: none;
+    overflow: hidden;
+  }
+
+  .post-editor-draft:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .post-editor-draft[data-changed] {
+    border-left-color: var(--color-accent);
+  }
+
+  .post-editor-draft.is-heading {
+    font-family: var(--font-family-display, inherit);
+    font-size: var(--font-size-heading-2);
+    font-weight: 700;
+  }
+
+  .post-editor-draft.is-code,
+  .post-editor-draft.is-table {
+    font-family: var(--font-family-mono);
+    font-size: 0.9rem;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .post-editor .actions {
+    position: fixed;
+    right: var(--space-6);
+    bottom: var(--space-6);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .post-editor .status {
+    padding: 0.4em 0.8em;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-meta);
+  }
+
+  .post-editor .status:empty {
+    display: none;
+  }
+
+  .post-editor .status[data-error] {
+    background: #c62828;
+    color: #fff;
+  }
+
+  .post-editor button {
+    padding: 0.7em 1.2em;
+    border: 2px solid var(--color-ink);
+    border-radius: 999px;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .post-editor button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .post-editor .primary {
+    background: var(--color-accent);
+    color: #000;
+    box-shadow: 3px 3px 0 var(--color-ink);
+  }
+
+  .post-editor .secondary {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .post-editor .confirm {
+    margin: auto;
+    max-width: 28rem;
+    padding: var(--space-6);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-medium);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .post-editor .confirm::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  .post-editor .confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+</style>
