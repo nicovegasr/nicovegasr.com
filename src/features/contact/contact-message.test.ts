@@ -5,9 +5,11 @@ const validInput = { name: 'Ana López', email: 'ana@example.com', message: 'Hol
 
 describe('readContactMessage', () => {
   it('accepts a complete message and trims every field', () => {
-    expect(readContactMessage({ name: ' Ana López ', email: ' ana@example.com ', message: ' Hola ' })).toEqual({
+    expect(
+      readContactMessage({ name: ' Ana López ', email: ' ana@example.com ', message: ' Hola, tengo un proyecto. ' }),
+    ).toEqual({
       kind: 'valid',
-      contact: { name: 'Ana López', email: 'ana@example.com', message: 'Hola' },
+      contact: { name: 'Ana López', email: 'ana@example.com', message: 'Hola, tengo un proyecto.' },
     });
   });
 
@@ -26,7 +28,7 @@ describe('readContactMessage', () => {
   });
 
   it('refuses a message over its limit', () => {
-    const message = 'a'.repeat(CONTACT_LIMITS.message + 1);
+    const message = 'a'.repeat(CONTACT_LIMITS.message.max + 1);
 
     expect(readContactMessage({ ...validInput, message })).toEqual({ kind: 'invalid', fields: ['message'] });
   });
@@ -38,6 +40,14 @@ describe('readContactMessage', () => {
       kind: 'valid',
       contact: { ...validInput, name: 'Ana Bcc: someone@example.com' },
     });
+  });
+
+  it('refuses a message too short to say anything', () => {
+    expect(readContactMessage({ ...validInput, message: 'Hola' })).toEqual({ kind: 'invalid', fields: ['message'] });
+  });
+
+  it('refuses a one-letter name', () => {
+    expect(readContactMessage({ ...validInput, name: 'A' })).toEqual({ kind: 'invalid', fields: ['name'] });
   });
 
   it('treats anything that is not an object as an empty form', () => {

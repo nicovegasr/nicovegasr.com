@@ -1,8 +1,9 @@
 ---
 // The form posts to /api/contact (a Pages Function that hands it to the contact-mailer worker).
 // Turnstile keeps bots out; its site key is public. Without one, Cloudflare's test key always passes.
+// contact-form.ts checks each field as the visitor leaves it; the mascot remarks on what is hard to believe.
 import type { ContactCopy } from '@/features/contact/copy';
-import { CONTACT_LIMITS } from '@/features/contact/contact-message';
+import { CONTACT_LIMITS, type ContactField } from '@/features/contact/contact-message';
 import Mascot from './Mascot.astro';
 import type { Locale } from '@/i18n/locale';
 import { AUTHOR } from '@/shared/discovery/author';
@@ -16,6 +17,13 @@ const { locale, copy } = Astro.props;
 const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
 const turnstileSiteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || TURNSTILE_TEST_SITE_KEY;
 const mailto = `mailto:${AUTHOR.email}`;
+
+const fields: { name: ContactField; type: 'text' | 'email' | 'textarea'; autocomplete?: string; hint?: string }[] = [
+  { name: 'name', type: 'text', autocomplete: 'name' },
+  { name: 'email', type: 'email', autocomplete: 'email', hint: copy.hints.email },
+  { name: 'message', type: 'textarea' },
+];
+const describedBy = (field: ContactField) => `contact-${field}-error contact-${field}-hint`;
 ---
 
 <section class="form-card" aria-labelledby="contact-form-title">
@@ -30,53 +38,71 @@ const mailto = `mailto:${AUTHOR.email}`;
     data-locale={locale}
     data-sending={copy.sending}
     data-verifying={copy.verifying}
+    data-doubt-unbelievable={copy.doubts.unbelievable}
+    data-doubt-unreadable={copy.doubts.unreadable}
+    data-doubt-shouting={copy.doubts.shouting}
   >
-    <label>
-      <span>{copy.fields.name}</span>
-      <input
-        name="name"
-        type="text"
-        autocomplete="name"
-        required
-        maxlength={CONTACT_LIMITS.name}
-        placeholder={copy.placeholders.name}
-        aria-describedby="contact-name-error"
-      />
-      <span class="field-error" id="contact-name-error" data-error-for="name" hidden>
-        {copy.invalid.name}
-      </span>
-    </label>
-
-    <label>
-      <span>{copy.fields.email}</span>
-      <input
-        name="email"
-        type="email"
-        autocomplete="email"
-        required
-        maxlength={CONTACT_LIMITS.email}
-        placeholder={copy.placeholders.email}
-        aria-describedby="contact-email-error"
-      />
-      <span class="field-error" id="contact-email-error" data-error-for="email" hidden>
-        {copy.invalid.email}
-      </span>
-    </label>
-
-    <label>
-      <span>{copy.fields.message}</span>
-      <textarea
-        name="message"
-        rows="7"
-        required
-        maxlength={CONTACT_LIMITS.message}
-        placeholder={copy.placeholders.message}
-        aria-describedby="contact-message-error"
-      ></textarea>
-      <span class="field-error" id="contact-message-error" data-error-for="message" hidden>
-        {copy.invalid.message}
-      </span>
-    </label>
+    {fields.map(({ name, type, autocomplete, hint }) => (
+      <div class="field" data-field={name}>
+        <label for={`contact-${name}`}>{copy.fields[name]}</label>
+        <div class="control">
+          {type === 'textarea' ? (
+            <textarea
+              id={`contact-${name}`}
+              name={name}
+              rows="6"
+              required
+              minlength={CONTACT_LIMITS[name].min}
+              maxlength={CONTACT_LIMITS[name].max}
+              placeholder={copy.placeholders[name]}
+              aria-describedby={describedBy(name)}
+            />
+          ) : (
+            <input
+              id={`contact-${name}`}
+              name={name}
+              type={type}
+              inputmode={type === 'email' ? 'email' : undefined}
+              autocapitalize={type === 'email' ? 'off' : 'words'}
+              spellcheck={type === 'email' ? 'false' : undefined}
+              autocomplete={autocomplete}
+              required
+              minlength={CONTACT_LIMITS[name].min}
+              maxlength={CONTACT_LIMITS[name].max}
+              placeholder={copy.placeholders[name]}
+              aria-describedby={describedBy(name)}
+            />
+          )}
+          <svg class="check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M5 12.5l4.5 4.5L19 7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+        <div class="field-foot">
+          <p class="field-error" id={`contact-${name}-error`} data-error hidden>
+            {copy.invalid[name]}
+          </p>
+          <p class="hint" id={`contact-${name}-hint`}>
+            {hint}
+            {name === 'message' && (
+              <span class="counter" data-counter data-counter-label={copy.characters}>
+                0 / {CONTACT_LIMITS.message.max} {copy.characters}
+              </span>
+            )}
+          </p>
+        </div>
+        <p class="doubt" data-doubt hidden>
+          <Mascot sheet="desk" column={0} row={1} size={64} />
+          <span class="doubt-bubble" data-doubt-text aria-live="polite"></span>
+        </p>
+      </div>
+    ))}
 
     <!-- Bots fill every field; people never see this one. -->
     <label class="trap" aria-hidden="true">
@@ -87,8 +113,10 @@ const mailto = `mailto:${AUTHOR.email}`;
     <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-language={locale} data-size="flexible"></div>
 
     <button type="submit" class="send">
-      <span data-send-label>{copy.send}</span>
-      <span aria-hidden="true">→</span>
+      <span>{copy.send}</span>
+      <span class="send-arrow" aria-hidden="true">
+        →
+      </span>
     </button>
 
     <p class="status" role="status" aria-live="polite" data-status></p>
@@ -111,80 +139,10 @@ const mailto = `mailto:${AUTHOR.email}`;
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <script>
-  import { readContactMessage, type ContactField } from '@/features/contact/contact-message';
+  import { setUpContactForm } from '@/features/contact/contact-form';
 
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
-  const card = form?.closest('.form-card');
-
-  const fieldOf = (target: HTMLFormElement, field: ContactField) =>
-    target.querySelector<HTMLElement>(`[name="${field}"]`);
-
-  const showInvalidFields = (target: HTMLFormElement, fields: readonly ContactField[]) => {
-    target.querySelectorAll<HTMLElement>('[data-error-for]').forEach((error) => {
-      const field = error.dataset.errorFor as ContactField;
-      const isInvalid = fields.includes(field);
-      error.hidden = !isInvalid;
-      fieldOf(target, field)?.toggleAttribute('aria-invalid', isInvalid);
-    });
-    const firstInvalid = fields[0];
-    if (firstInvalid) fieldOf(target, firstInvalid)?.focus();
-  };
-
-  const send = async (target: HTMLFormElement) => {
-    const data = Object.fromEntries(new FormData(target));
-    const reading = readContactMessage(data);
-    if (reading.kind === 'invalid') {
-      showInvalidFields(target, reading.fields);
-      return;
-    }
-    showInvalidFields(target, []);
-
-    const status = target.querySelector<HTMLElement>('[data-status]');
-    const failure = target.querySelector<HTMLElement>('[data-failure]');
-    const button = target.querySelector<HTMLButtonElement>('button[type="submit"]');
-    const turnstileToken = data['cf-turnstile-response'];
-    if (typeof turnstileToken !== 'string' || turnstileToken.length === 0) {
-      if (status) status.textContent = target.dataset.verifying ?? '';
-      return;
-    }
-
-    if (failure) failure.hidden = true;
-    if (status) status.textContent = target.dataset.sending ?? '';
-    if (button) button.disabled = true;
-
-    const response = await fetch(target.action, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...reading.contact,
-        website: data.website,
-        locale: target.dataset.locale,
-        turnstileToken,
-      }),
-    }).catch(() => undefined);
-
-    if (status) status.textContent = '';
-    if (button) button.disabled = false;
-
-    if (response?.ok) {
-      target.hidden = true;
-      const sent = card?.querySelector<HTMLElement>('[data-sent]');
-      if (sent) {
-        sent.hidden = false;
-        sent.focus();
-      }
-      return;
-    }
-
-    if (failure) failure.hidden = false;
-    // A Turnstile token is good for one check: ask for a new one before the next try.
-    (window as { turnstile?: { reset: () => void } }).turnstile?.reset();
-  };
-
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    void send(form);
-  });
+  if (form) setUpContactForm(form);
 </script>
 
 <style>
@@ -199,73 +157,183 @@ const mailto = `mailto:${AUTHOR.email}`;
     box-shadow: 6px 6px 0 var(--color-accent);
   }
 
-  .sent :global(.thumbs-up) {
-    justify-self: center;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .sent :global(.thumbs-up) {
-      animation: cheer 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-    }
-  }
-
-  @keyframes cheer {
-    from {
-      opacity: 0;
-      transform: translateY(20px) scale(0.7);
-    }
-  }
-
   .form-card h2 {
     font-size: var(--font-size-heading-3);
   }
 
   .contact-form {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-6);
   }
 
-  label {
+  .field {
     display: grid;
     gap: var(--space-2);
   }
 
-  label > span:first-child {
+  label {
     font-family: var(--font-family-mono);
     font-size: var(--font-size-small);
     font-weight: 500;
   }
 
+  .control {
+    position: relative;
+  }
+
   input,
   textarea {
     width: 100%;
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-3) var(--space-12) var(--space-3) var(--space-4);
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-medium);
     background: var(--color-paper);
     color: var(--color-ink);
     font: inherit;
+    transition:
+      border-color var(--motion-duration-fast) var(--motion-easing),
+      box-shadow var(--motion-duration-fast) var(--motion-easing);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.75;
   }
 
   textarea {
     resize: vertical;
+    min-height: 9rem;
   }
 
   input:focus-visible,
-  textarea:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px var(--color-accent);
+  }
+
   .send:focus-visible {
     outline: 3px solid var(--color-accent);
     outline-offset: 2px;
   }
 
-  [aria-invalid] {
-    border-color: currentColor;
+  /* A quiet tick once a field is right; nothing louder. */
+  .check {
+    position: absolute;
+    top: 0.85rem;
+    right: var(--space-4);
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-easing),
+      transform var(--motion-duration-fast) var(--motion-easing);
+  }
+
+  .field[data-state='valid'] .check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .field[data-state='invalid'] :is(input, textarea) {
+    border-color: var(--color-ink);
     border-width: 2px;
+  }
+
+  .field-foot {
+    display: grid;
+    gap: var(--space-1);
   }
 
   .field-error {
     font-size: var(--font-size-small);
     font-weight: 600;
+  }
+
+  .field-error::before {
+    content: '↳ ';
+    color: var(--color-text-muted);
+  }
+
+  .hint {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-meta);
+  }
+
+  .hint:empty {
+    display: none;
+  }
+
+  .counter {
+    margin-left: auto;
+    font-family: var(--font-family-mono);
+    white-space: nowrap;
+  }
+
+  .counter.is-short {
+    color: var(--color-ink);
+  }
+
+  /* The mascot's remark: a face and a bubble, like the camp's. */
+  .doubt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .doubt[hidden] {
+    display: none;
+  }
+
+  .doubt-bubble {
+    position: relative;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font: 700 var(--font-size-small) var(--font-family-mono);
+  }
+
+  .doubt-bubble::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -6px;
+    border: 6px solid transparent;
+    border-right-color: var(--color-ink);
+    border-left: 0;
+    transform: translateY(-50%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .doubt:not([hidden]) {
+      animation: doubt-in 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    }
+
+    .field-error:not([hidden]) {
+      animation: error-in var(--motion-duration-fast) var(--motion-easing) both;
+    }
+  }
+
+  @keyframes doubt-in {
+    from {
+      opacity: 0;
+      transform: translateX(-10px) scale(0.85);
+    }
+  }
+
+  @keyframes error-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
   }
 
   .trap {
@@ -281,8 +349,8 @@ const mailto = `mailto:${AUTHOR.email}`;
     justify-self: start;
     align-items: center;
     gap: var(--space-2);
-    min-height: 44px;
-    padding: 0 var(--space-6);
+    min-height: 48px;
+    padding: 0 var(--space-8);
     border: 0;
     border-radius: 999px;
     background: var(--color-ink);
@@ -294,6 +362,10 @@ const mailto = `mailto:${AUTHOR.email}`;
     transition: transform var(--motion-duration-fast) var(--motion-easing);
   }
 
+  .send-arrow {
+    transition: transform var(--motion-duration-fast) var(--motion-easing);
+  }
+
   .send:disabled {
     cursor: progress;
     opacity: 0.7;
@@ -302,6 +374,10 @@ const mailto = `mailto:${AUTHOR.email}`;
   @media (hover: hover) {
     .send:not(:disabled):hover {
       transform: translateY(-2px);
+    }
+
+    .send:not(:disabled):hover .send-arrow {
+      transform: translateX(3px);
     }
   }
 
@@ -330,6 +406,23 @@ const mailto = `mailto:${AUTHOR.email}`;
   .contact-form[hidden],
   .sent[hidden] {
     display: none;
+  }
+
+  .sent :global(.thumbs-up) {
+    justify-self: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sent :global(.thumbs-up) {
+      animation: cheer 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    }
+  }
+
+  @keyframes cheer {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.7);
+    }
   }
 
   .sent-title {

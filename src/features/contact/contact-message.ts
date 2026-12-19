@@ -9,7 +9,12 @@ export type ContactMessage = {
 
 export type ContactField = keyof ContactMessage;
 
-export const CONTACT_LIMITS: Record<ContactField, number> = { name: 100, email: 254, message: 5000 };
+/** Shortest and longest text each field accepts, once trimmed. */
+export const CONTACT_LIMITS: Record<ContactField, { readonly min: number; readonly max: number }> = {
+  name: { min: 2, max: 100 },
+  email: { min: 6, max: 254 },
+  message: { min: 20, max: 5000 },
+};
 
 export type ContactReading =
   | { readonly kind: 'valid'; readonly contact: ContactMessage }
@@ -23,8 +28,13 @@ const textOf = (value: unknown): string => (typeof value === 'string' ? value.tr
 // A name goes into the subject line, where a line break would start a new header.
 const singleLine = (text: string): string => text.replace(/\s+/g, ' ');
 
-const isWithinLimit = (field: ContactField, text: string): boolean =>
-  text.length > 0 && text.length <= CONTACT_LIMITS[field];
+/** Whether one field, as the visitor typed it, would be accepted. */
+export const isValidField = (field: ContactField, value: string): boolean => {
+  const text = field === 'name' ? singleLine(value.trim()) : value.trim();
+  const { min, max } = CONTACT_LIMITS[field];
+  const fitsLimits = text.length >= min && text.length <= max;
+  return field === 'email' ? fitsLimits && EMAIL_SHAPE.test(text) : fitsLimits;
+};
 
 export const readContactMessage = (input: unknown): ContactReading => {
   const fields = typeof input === 'object' && input !== null ? (input as Record<string, unknown>) : {};
@@ -35,7 +45,7 @@ export const readContactMessage = (input: unknown): ContactReading => {
   };
 
   const invalidFields = (Object.keys(CONTACT_LIMITS) as ContactField[]).filter(
-    (field) => !isWithinLimit(field, contact[field]) || (field === 'email' && !EMAIL_SHAPE.test(contact.email)),
+    (field) => !isValidField(field, contact[field]),
   );
 
   return invalidFields.length === 0 ? { kind: 'valid', contact } : { kind: 'invalid', fields: invalidFields };
