@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { doubtAbout, doubtsAbout } from '@/features/contact/contact-doubts';
 
 describe('doubtAbout', () => {
-  it.each(['Ana López', 'María José', "O'Brien", 'Zhāng Wěi', 'Íñigo'])('believes the name %s', (name) => {
+  it.each([
+    'Ana López',
+    'María José',
+    "O'Brien",
+    'Zhāng Wěi',
+    'Íñigo',
+    'María de los Ángeles García de la Torre',
+    'Ludwig van der Berg',
+  ])('believes the name %s', (name) => {
     expect(doubtAbout('name', name)).toBeUndefined();
   });
 

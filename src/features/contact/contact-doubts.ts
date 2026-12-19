@@ -13,13 +13,42 @@ const KEYBOARD_MASH = /[bcdfghjklmnñpqrstvwxz]{5,}/iu;
 const LETTER = /\p{L}/u;
 // Letters, accents, spaces, apostrophes, hyphens and dots: what real names are made of.
 const NAME_CHARACTERS = /^[\p{L}\p{M}' .-]+$/u;
-const LONGEST_BELIEVABLE_NAME = 40;
+// Long Spanish names exist: "María de los Ángeles García de la Torre Pérez".
+const LONGEST_BELIEVABLE_NAME = 60;
 // A word this long is a hand on the keyboard, not a name.
 const LONGEST_BELIEVABLE_WORD = 20;
 // A hand going back and forth on the keyboard: two letters three times ("jajaja") or three or four letters
 // twice in a row ("sdasdasd").
 const REPEATED_CHUNK = /(\p{L}{2})\1{2,}|(\p{L}{3,4})\2/iu;
+// Particles join a name's parts ("de los", "van der") without being one, so they do not count as words.
+const NAME_PARTICLES = new Set([
+  'de',
+  'del',
+  'la',
+  'las',
+  'los',
+  'y',
+  'e',
+  'i',
+  'da',
+  'das',
+  'do',
+  'dos',
+  'di',
+  'du',
+  'van',
+  'von',
+  'der',
+  'den',
+  'le',
+  'al',
+  'bin',
+  'ben',
+]);
 const MOST_WORDS_IN_A_NAME = 5;
+
+const countNameWords = (name: string): number =>
+  name.split(/\s+/).filter((word) => !NAME_PARTICLES.has(word.toLowerCase())).length;
 
 const isPlaceholderWord = (text: string): boolean =>
   PLACEHOLDER_WORDS.some((word) => text.toLowerCase().replace(/[^a-z]/g, '') === word);
@@ -28,7 +57,7 @@ const doubtAboutName = (name: string): Doubt | undefined =>
   !NAME_CHARACTERS.test(name) ||
   !LETTER.test(name) ||
   name.length > LONGEST_BELIEVABLE_NAME ||
-  name.split(/\s+/).length > MOST_WORDS_IN_A_NAME ||
+  countNameWords(name) > MOST_WORDS_IN_A_NAME ||
   name.split(/\s+/).some((word) => word.length > LONGEST_BELIEVABLE_WORD) ||
   REPEATED_CHUNK.test(name) ||
   REPEATED_CHARACTER.test(name) ||
