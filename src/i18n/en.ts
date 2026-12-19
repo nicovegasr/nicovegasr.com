@@ -8,6 +8,7 @@ export const english: Dictionary = {
   'navigation.home': 'Home',
   'navigation.menu': 'Menu',
   'navigation.sections': 'Sections',
+  'navigation.contact': 'Contact',
 
   'content.blog': 'Blog',
   'content.pills': 'Pills',

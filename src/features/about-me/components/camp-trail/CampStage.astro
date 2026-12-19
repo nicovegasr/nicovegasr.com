@@ -53,7 +53,7 @@ const GUSTS = [356, 404, 448, 590, 640, 694];
       <p class="role">{copy.role}</p>
       <p class="intro">{copy.intro}</p>
       <div class="hero-links">
-        <SocialLinks />
+        <SocialLinks locale={locale} />
       </div>
     </div>
     <img class="photo" src="/nicolas-vegas.webp" alt={copy.portraitAlt} width="196" height="196" data-s="heroS" />
@@ -100,7 +100,7 @@ const GUSTS = [356, 404, 448, 590, 640, 694];
     </div>
   </div>
 
-  <TrailPanel copy={copy} />
+  <TrailPanel locale={locale} copy={copy} />
 
   <div class="map" aria-hidden="true" data-s="mapS">
     <div class="map-line" style={`width:${MAP.width}px`}></div>

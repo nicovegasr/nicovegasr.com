@@ -6,7 +6,7 @@ import GitHubBoard from '@/features/about-me/github-activity/GitHubBoard.astro';
 import type { GitHubActivity } from '@/features/about-me/github-activity/github-activity';
 import type { Locale } from '@/i18n/locale';
 import SocialLinks from '@/layouts/SocialLinks.astro';
-import { AUTHOR } from '@/shared/discovery/author';
+import { buildPagePath } from '@/i18n/routes';
 import ProjectLinks from './ProjectLinks.astro';
 import type { TrailContent } from './trail-content';
 
@@ -30,7 +30,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     <h1 class="name">{copy.name}</h1>
     <p class="role">{copy.role}</p>
     <p class="lead">{copy.intro}</p>
-    <SocialLinks />
+    <SocialLinks locale={locale} />
     <ProjectLinks locale={locale} label={copy.projectsLink} />
   </header>
 
@@ -112,7 +112,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
   <aside class="contact">
     <p class="contact-kicker">{copy.contact.kicker}</p>
     <p class="contact-line">{copy.contact.text}</p>
-    <a class="contact-action" href={`mailto:${AUTHOR.email}`}>
+    <a class="contact-action" href={buildPagePath('contact', locale)}>
       {copy.contact.action} <span aria-hidden="true">→</span>
     </a>
   </aside>

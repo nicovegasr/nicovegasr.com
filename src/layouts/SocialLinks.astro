@@ -1,7 +1,15 @@
 ---
 // Enlaces a plataformas como iconos. URLs/handles a pelo (no contenido editorial),
-// mismo criterio que el stack. Sin backend ni formulario.
+// mismo criterio que el stack. El sobre lleva a la página de contacto, que tiene el formulario.
+import type { Locale } from '@/i18n/locale';
+import { buildPagePath } from '@/i18n/routes';
 import { AUTHOR } from '@/shared/discovery/author';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
 
 type Platform = 'email' | 'linkedin' | 'github' | 'medium';
 
@@ -12,7 +20,7 @@ interface SocialLink {
 }
 
 const links: SocialLink[] = [
-  { platform: 'email', label: 'Email', href: `mailto:${AUTHOR.email}` },
+  { platform: 'email', label: locale === 'es' ? 'Contacto' : 'Contact', href: buildPagePath('contact', locale) },
   { platform: 'linkedin', label: 'LinkedIn', href: AUTHOR.profiles.linkedin },
   { platform: 'github', label: 'GitHub', href: AUTHOR.profiles.github },
   { platform: 'medium', label: 'Medium', href: AUTHOR.profiles.medium },

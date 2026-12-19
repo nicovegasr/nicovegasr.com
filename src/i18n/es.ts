@@ -6,6 +6,7 @@ export const spanish = {
   'navigation.home': 'Inicio',
   'navigation.menu': 'Menú',
   'navigation.sections': 'Secciones',
+  'navigation.contact': 'Contacto',
 
   'content.blog': 'Blog',
   'content.pills': 'Píldoras',

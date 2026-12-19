@@ -1,13 +1,15 @@
 ---
 // The text on the left of the scene: where on the trail, what it says and, at the end, the contact card.
 import type { AboutMeCopy } from '@/features/about-me/copy';
-import { AUTHOR } from '@/shared/discovery/author';
+import type { Locale } from '@/i18n/locale';
+import { buildPagePath } from '@/i18n/routes';
 
 interface Props {
+  locale: Locale;
   copy: AboutMeCopy;
 }
 
-const { copy } = Astro.props;
+const { locale, copy } = Astro.props;
 ---
 
 <div class="panel" data-s="panel">
@@ -59,7 +61,7 @@ const { copy } = Astro.props;
         <span class="contact-kicker">{copy.contact.kicker}</span>
         <span class="contact-line">{copy.contact.text}</span>
       </div>
-      <a class="contact-action" href={`mailto:${AUTHOR.email}`}>
+      <a class="contact-action" href={buildPagePath('contact', locale)}>
         {copy.contact.action}
         <svg
           width="16"

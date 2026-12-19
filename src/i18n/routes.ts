@@ -3,8 +3,8 @@ import { LOCALES } from '@/i18n/locale';
 
 // Logical page identifiers, decoupled from their localized URL segments.
 // Never hardcode "/contenido" or "/content"; resolve URLs through buildPagePath.
-export type PageKey = 'home' | 'pills' | 'articles' | 'labs';
-export type ContentSection = Exclude<PageKey, 'home'>;
+export type PageKey = 'home' | 'pills' | 'articles' | 'labs' | 'contact';
+export type ContentSection = Exclude<PageKey, 'home' | 'contact'>;
 
 const CONTENT_SEGMENT: Record<Locale, string> = { es: 'contenido', en: 'content' };
 const PILLS_DETAIL_SEGMENT: Record<Locale, string> = { es: 'pildoras', en: 'pills' };
@@ -28,6 +28,7 @@ const PATH_SEGMENTS_BY_PAGE: Record<PageKey, Record<Locale, readonly string[]>> 
     es: [CONTENT_SEGMENT.es, LABS_DETAIL_SEGMENT.es],
     en: [CONTENT_SEGMENT.en, LABS_DETAIL_SEGMENT.en],
   },
+  contact: { es: ['contacto'], en: ['contact'] },
 };
 
 const joinPath = (...segments: readonly string[]): string => {

@@ -1,0 +1,19 @@
+{
+  // Sends the blog's contact form to my inbox. Deploy with `npx wrangler deploy` from this folder.
+  // TURNSTILE_SECRET is a secret: `npx wrangler secret put TURNSTILE_SECRET`.
+  "name": "contact-mailer",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "vars": {
+    "CONTACT_FROM": "contacto@nicovegasr.com",
+    "CONTACT_TO": "nicovegasr@gmail.com",
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "nicovegasr@gmail.com",
+      "allowed_sender_addresses": ["contacto@nicovegasr.com"],
+    },
+  ],
+}

@@ -12,6 +12,11 @@ describe('page paths', () => {
     expect(buildPagePath('labs', 'en')).toBe('/en/content/labs/');
   });
 
+  it('serves the contact page in each language', () => {
+    expect(buildPagePath('contact', 'es')).toBe('/contacto/');
+    expect(buildPagePath('contact', 'en')).toBe('/en/contact/');
+  });
+
   it('keeps published detail pages at their original URLs', () => {
     expect(buildPillPath('es', 'fundamentos', 'api')).toBe('/pildoras/fundamentos/api/');
     expect(buildLabPath('en', 'scaling')).toBe('/en/labs/scaling/');
@@ -26,6 +31,7 @@ describe('alternate locale paths', () => {
     ['/contenido/laboratorios/', '/en/content/labs/'],
     ['/pildoras/fundamentos/api/', '/en/pills/fundamentos/api/'],
     ['/laboratorios/scaling/', '/en/labs/scaling/'],
+    ['/contacto/', '/en/contact/'],
   ])('maps %s to %s', (spanishPath, englishPath) => {
     expect(buildAlternateLocalePath(spanishPath, 'es', 'en')).toBe(englishPath);
   });

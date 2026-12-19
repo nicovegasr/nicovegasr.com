@@ -38,7 +38,7 @@ test('the home is the about page and content is one click away', async ({ page }
 test('the menu goes straight to each section with its tab selected', async ({ page }) => {
   await page.goto('/');
   const menu = page.locator('.site-header .primary a');
-  await expect(menu).toHaveText(['Inicio', 'Blog', 'Píldoras', 'Laboratorios']);
+  await expect(menu).toHaveText(['Inicio', 'Blog', 'Píldoras', 'Laboratorios', 'Contacto']);
 
   await menu.filter({ hasText: 'Píldoras' }).click();
 
@@ -63,7 +63,7 @@ test('the tabs give way to the menu on desktop and stay under the hamburger', as
   await page.goto('/contenido/pildoras/');
   await expect(page.locator(sections).first()).toBeHidden();
 
-  await page.setViewportSize({ width: 900, height: 700 });
+  await page.setViewportSize({ width: 1040, height: 700 });
   await expect(page.locator(sections).first()).toBeVisible();
 });
 
@@ -74,7 +74,7 @@ test('the menu keeps the section marked inside a published pill', async ({ page 
 });
 
 test('the menu fits beside the logo just above the hamburger layout', async ({ page }) => {
-  await page.setViewportSize({ width: 901, height: 700 });
+  await page.setViewportSize({ width: 1041, height: 700 });
   await page.goto('/');
 
   const overflows = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

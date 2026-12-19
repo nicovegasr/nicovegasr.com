@@ -1,0 +1,98 @@
+---
+import { contactCopy } from './copy';
+import ContactForm from './components/ContactForm.astro';
+import type { Locale } from '@/i18n/locale';
+import { getTranslator } from '@/i18n/translator';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const translate = getTranslator(locale);
+const copy = contactCopy(locale);
+---
+
+<BaseLayout locale={locale} title={`${copy.title} — ${translate('site.title')}`} description={copy.metaDescription}>
+  <section class="intro">
+    <p class="label">{copy.kicker}</p>
+    <h1>{copy.title}</h1>
+    <p class="lead">{copy.lead}</p>
+  </section>
+
+  <div class="contact-layout">
+    <section class="help" aria-labelledby="contact-help">
+      <h2 id="contact-help">{copy.helpTitle}</h2>
+      <ol>
+        {copy.help.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.detail}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <ContactForm locale={locale} copy={copy} />
+  </div>
+</BaseLayout>
+
+<style>
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-12);
+    align-items: start;
+    margin-top: var(--space-12);
+  }
+
+  .help h2 {
+    font-size: var(--font-size-heading-3);
+  }
+
+  .help ol {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+    padding: 0;
+    list-style: none;
+    counter-reset: help;
+  }
+
+  .help li {
+    position: relative;
+    padding-left: var(--space-12);
+    counter-increment: help;
+  }
+
+  .help li::before {
+    content: counter(help, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.1em;
+    padding: 0.1em 0.45em;
+    border-radius: var(--radius-small);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-meta);
+    font-weight: 700;
+  }
+
+  .help h3 {
+    font-size: var(--font-size-base);
+  }
+
+  .help p {
+    margin-top: var(--space-1);
+    color: var(--color-text-soft);
+  }
+
+  @media (max-width: 860px) {
+    .contact-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+  }
+</style>

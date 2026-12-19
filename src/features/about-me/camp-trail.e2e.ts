@@ -62,7 +62,7 @@ for (const locale of ['es', 'en'] as const satisfies readonly Locale[]) {
       await expect(contact).toBeVisible({ timeout: 15_000 });
       // Visible is not enough: a card at opacity 0 is still visible to Playwright.
       await expect(page.locator('[data-camp-stage] [data-s="hireS"]')).toHaveCSS('opacity', '1');
-      await expect(contact).toHaveAttribute('href', /^mailto:/);
+      await expect(contact).toHaveAttribute('href', /^(\/en)?\/contacto?\/$/);
     });
   });
 }
@@ -137,7 +137,7 @@ test.describe('with reduced motion', () => {
     const summary = page.locator('.camp-summary');
     await expect(summary.getByRole('heading', { level: 1 })).toHaveText('Nicolás Vegas');
     await expect(summary.getByRole('heading', { level: 2, name: texts.es.contributions })).toBeVisible();
-    await expect(summary.getByRole('link', { name: texts.es.contact })).toHaveAttribute('href', /^mailto:/);
+    await expect(summary.getByRole('link', { name: texts.es.contact })).toHaveAttribute('href', '/contacto/');
   });
 });
 
