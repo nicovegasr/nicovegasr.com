@@ -121,18 +121,12 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
       data-appearance="interaction-only"
     ></div>
 
-    <div class="send-row">
-      <button type="submit" class="send">
-        <span>{copy.send}</span>
-        <span class="send-arrow" aria-hidden="true">
-          →
-        </span>
-      </button>
-      <div class="greeter">
-        <span class="bubble">{copy.hello}</span>
-        <Mascot sheet="reactions" column={0} row={0} size={84} class="bob" />
-      </div>
-    </div>
+    <button type="submit" class="send">
+      <span>{copy.send}</span>
+      <span class="send-arrow" aria-hidden="true">
+        →
+      </span>
+    </button>
 
     <p class="status" role="status" aria-live="polite" data-status></p>
     <p class="failure" role="alert" data-failure hidden>
@@ -398,70 +392,6 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
     width: 1px;
     height: 1px;
     overflow: hidden;
-  }
-
-  /* The mascot waits beside the button, waving. */
-  .send-row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-
-  .greeter {
-    position: relative;
-    flex-shrink: 0;
-    margin-right: var(--space-8);
-  }
-
-  .bubble {
-    position: absolute;
-    top: 0;
-    right: calc(100% - 12px);
-    padding: 4px 10px;
-    border-radius: 8px;
-    background: var(--color-ink);
-    color: var(--color-paper);
-    font: 700 var(--font-size-small) var(--font-family-mono);
-    white-space: nowrap;
-  }
-
-  .bubble::after {
-    content: '';
-    position: absolute;
-    right: 10px;
-    bottom: -6px;
-    border: 6px solid transparent;
-    border-top-color: var(--color-ink);
-    border-bottom: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .greeter :global(.bob) {
-      animation: bob 2.6s ease-in-out infinite;
-      transform-origin: 50% 90%;
-    }
-
-    .greeter .bubble {
-      animation: pop 0.5s 0.3s both cubic-bezier(0.3, 1.6, 0.5, 1);
-    }
-  }
-
-  @keyframes bob {
-    0%,
-    100% {
-      transform: rotate(0deg);
-    }
-    50% {
-      transform: rotate(4deg) translateY(-3px);
-    }
-  }
-
-  @keyframes pop {
-    from {
-      opacity: 0;
-      transform: scale(0.4) translateY(8px);
-    }
   }
 
   .send {
