@@ -121,6 +121,10 @@ test('waking the wolf unlocks an achievement that the header keeps for the next 
   await expect(heat).toContainText('Qué calor');
   await expect(heat).toContainText('Sin desbloquear', { useInnerText: true });
   await expect(panel).not.toContainText('fuego', { useInnerText: true });
+  // Only this page's section opens; the others wait folded.
+  await expect(panel.locator('[data-section="async-chaos"]')).not.toHaveAttribute('open');
+  await panel.getByText('Async Chaos Lab').click();
+  await expect(panel.locator('[data-achievement="async-chaos/on-time"]')).toBeVisible();
   // Each one takes you where it is won.
   await expect(panel.locator('[data-achievement="async-chaos/on-time"]')).toHaveAttribute(
     'href',

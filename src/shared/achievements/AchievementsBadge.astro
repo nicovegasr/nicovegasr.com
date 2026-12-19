@@ -47,12 +47,15 @@ const sections = SECTIONS.map((section) => ({
       <span data-total>{copy.count(0, ACHIEVEMENTS.length)}</span>
     </header>
     {sections.map(({ section, title, items }) => (
-      <div class="section">
-        <p class="divider">
+      <details class="section" data-section={section}>
+        <summary class="divider">
+          <span class="chevron" aria-hidden="true">
+            ›
+          </span>
           <span>{title}</span>
           <span class="rule" />
           <span data-section-count={section}>0/{items.length}</span>
-        </p>
+        </summary>
         <ul>
           {items.map((id) => (
             <li>
@@ -71,7 +74,7 @@ const sections = SECTIONS.map((section) => ({
             </li>
           ))}
         </ul>
-      </div>
+      </details>
     ))}
   </section>
 </div>
@@ -110,8 +113,20 @@ const sections = SECTIONS.map((section) => ({
     }
   };
 
+  /** The sections start folded; only the one won on this page opens, so the panel stays short. */
+  const unfoldHere = () => {
+    for (const section of document.querySelectorAll<HTMLDetailsElement>('[data-site-achievements] details'))
+      section.open = [...section.querySelectorAll<HTMLAnchorElement>('[data-achievement]')].some(
+        (item) => item.pathname === location.pathname,
+      );
+  };
+
   paint();
-  document.addEventListener('astro:page-load', paint);
+  unfoldHere();
+  document.addEventListener('astro:page-load', () => {
+    paint();
+    unfoldHere();
+  });
   window.addEventListener(ACHIEVEMENTS_CHANGED, bump);
   window.addEventListener('storage', paint);
 </script>
@@ -185,6 +200,8 @@ const sections = SECTIONS.map((section) => ({
 
   .divider {
     display: flex;
+    cursor: pointer;
+    list-style: none;
     align-items: center;
     gap: var(--space-2);
     margin: 0;
@@ -193,6 +210,31 @@ const sections = SECTIONS.map((section) => ({
     font: 700 0.6875rem var(--font-family-mono);
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+
+  .divider::-webkit-details-marker {
+    display: none;
+  }
+
+  .chevron {
+    display: inline-block;
+    width: 0.75em;
+    font-size: 0.875rem;
+    transition: transform 0.15s ease;
+  }
+
+  .section[open] .chevron {
+    transform: rotate(90deg);
+  }
+
+  .divider:hover {
+    color: var(--color-ink);
+  }
+
+  .divider:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: -2px;
+    border-radius: var(--radius-medium);
   }
 
   .rule {
