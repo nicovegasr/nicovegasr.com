@@ -10,3 +10,4 @@
 - This repository holds only what the published site uses and its
   documentation; drafts, proposals and any other working material live in the
   studio repository.
+- Run `MOCK_CONTACT=success npm run dev` to submit `/contacto/` or `/en/contact/` locally without sending email (dev server only).

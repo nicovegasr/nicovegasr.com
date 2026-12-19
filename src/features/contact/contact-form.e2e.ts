@@ -88,6 +88,43 @@ test('a failed send keeps the message and offers the address instead', async ({ 
   await expect(page.getByLabel('Mensaje')).toHaveValue('Tengo un servicio que se cae los lunes.');
 });
 
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+]) {
+  test(`a failed send stays in view without scrolling at ${viewport.width}×${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.route('**/api/contact', (route) => route.fulfill({ status: 502 }));
+    await page.goto('/contacto/');
+    await page.evaluate(() => document.fonts.ready);
+    await fillForm(page);
+    const send = page.getByRole('button', { name: 'Enviar' });
+    await expect(send).toBeInViewport({ ratio: 1 });
+    await send.click();
+
+    const alert = page.getByRole('alert');
+    await expect(alert).toBeFocused();
+    await expect(alert).toBeInViewport({ ratio: 1 });
+    await expect(send).toBeInViewport({ ratio: 1 });
+    await expect(page.getByLabel('Nombre')).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+}
+
+test('a failed send is visible on the English mobile page in dark mode', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.route('**/api/contact', (route) => route.fulfill({ status: 502 }));
+  await page.goto('/en/contact/');
+  await page.getByLabel('Name', { exact: true }).fill('Ana López');
+  await page.getByLabel('Your email').fill('ana.lopez@gmail.com');
+  await page.getByLabel('Message', { exact: true }).fill('Can you help me with my website?');
+  const send = page.getByRole('button', { name: 'Send' });
+  await send.click();
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 });
+  await expect(send).toBeInViewport({ ratio: 1 });
+});
+
 test('the mascot does not believe a made-up name, and sending stops on it', async ({ page }) => {
   let posted = false;
   await page.route('**/api/contact', (route) => {

@@ -15,11 +15,10 @@ const copy = contactCopy(locale);
 ---
 
 <BaseLayout locale={locale} title={`${copy.title} — ${translate('site.title')}`} description={copy.metaDescription}>
-  <div class="contact-layout">
-    <div class="help-column">
-      <section class="help" aria-labelledby="contact-help">
-        <h1 id="contact-help">{copy.helpTitle}</h1>
-
+  <section class="contact" aria-labelledby="contact-help">
+    <h1 id="contact-help">{copy.helpTitle}</h1>
+    <div class="contact-layout">
+      <div class="help-column">
         <div class="idea">
           <p class="idea-kicker">{copy.idea.kicker}</p>
           <h3 class="idea-title">{copy.idea.title}</h3>
@@ -51,43 +50,38 @@ const copy = contactCopy(locale);
             </li>
           ))}
         </ul>
-      </section>
-    </div>
+      </div>
 
-    <!-- The form stays on screen while the help scrolls beside it. -->
-    <div class="form-column">
-      <ContactForm locale={locale} copy={copy} />
+      <!-- The form stays on screen while the help scrolls beside it. -->
+      <div class="form-column">
+        <ContactForm locale={locale} copy={copy} />
+      </div>
     </div>
-  </div>
+  </section>
 </BaseLayout>
 
 <style>
+  .contact {
+    --card-padding: var(--space-6);
+    --card-shadow: 0 6px 0 var(--color-accent);
+  }
+
   .contact-layout {
+    margin-top: var(--space-6);
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: var(--space-12);
     align-items: start;
   }
 
-  .help {
-    padding-top: var(--space-4);
+  @media (width > 860px) and (height >= 44rem) {
+    .form-column {
+      position: sticky;
+      top: 5.75rem;
+    }
   }
 
-  .form-column {
-    position: sticky;
-    top: 5.75rem;
-    display: flex;
-    flex-direction: column;
-    max-height: calc(100svh - 6.75rem);
-  }
-
-  /* On a short screen the card scrolls inside, so its button is never out of reach. */
-  .form-column > :global(*) {
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-
-  .help h1 {
+  .contact h1 {
     font-size: var(--font-size-heading-1);
     line-height: var(--line-height-tight);
   }
@@ -96,8 +90,7 @@ const copy = contactCopy(locale);
     position: relative;
     display: grid;
     gap: var(--space-3);
-    margin-top: var(--space-6);
-    padding: var(--space-8);
+    padding: var(--card-padding);
     border: 2px solid var(--color-raised-edge);
     border-radius: var(--radius-large);
     background: var(--color-accent);
@@ -155,11 +148,11 @@ const copy = contactCopy(locale);
     display: grid;
     gap: var(--space-3);
     margin-top: var(--space-6);
-    padding: var(--space-8);
+    padding: var(--card-padding);
     border: 2px solid var(--color-raised-edge);
     border-radius: var(--radius-large);
     background: var(--color-raised-surface);
-    box-shadow: 6px 6px 0 var(--color-accent);
+    box-shadow: var(--card-shadow);
   }
 
   .business-kicker {
@@ -201,7 +194,7 @@ const copy = contactCopy(locale);
   .case {
     display: grid;
     gap: var(--space-3);
-    padding: var(--space-6);
+    padding: var(--card-padding);
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-large);
     transition:
@@ -213,8 +206,8 @@ const copy = contactCopy(locale);
   @media (hover: hover) {
     .case:hover {
       border-color: var(--color-raised-edge);
-      box-shadow: 4px 4px 0 var(--color-accent);
-      transform: translate(-2px, -2px);
+      box-shadow: 0 4px 0 var(--color-accent);
+      transform: translateY(-2px);
     }
   }
 
@@ -254,15 +247,18 @@ const copy = contactCopy(locale);
     color: var(--color-text-soft);
   }
 
+  /* Match the compact navigation gutters. */
+  @media (max-width: 1040px) {
+    .contact {
+      --card-padding: var(--space-4);
+      margin-inline: calc(var(--space-4) - var(--space-6));
+    }
+  }
+
   @media (max-width: 860px) {
     .contact-layout {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-8);
-    }
-
-    .form-column {
-      position: static;
-      max-height: none;
     }
 
     .result {

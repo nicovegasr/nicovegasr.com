@@ -35,6 +35,19 @@ export default defineConfig({
   },
 
   integrations: [
+    {
+      name: 'contact-preview',
+      hooks: {
+        'astro:server:setup': ({ server }) => {
+          if (process.env.MOCK_CONTACT !== 'success') return;
+          server.middlewares.use((request, response, next) => {
+            if (request.method !== 'POST' || request.url !== '/api/contact') return next();
+            response.setHeader('Content-Type', 'application/json');
+            response.end(JSON.stringify({ sent: true }));
+          });
+        },
+      },
+    },
     sitemap({
       i18n: {
         defaultLocale: 'es',

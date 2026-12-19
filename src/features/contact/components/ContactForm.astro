@@ -57,7 +57,7 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
             <textarea
               id={`contact-${name}`}
               name={name}
-              rows="4"
+              rows="3"
               required
               minlength={CONTACT_LIMITS[name].min}
               maxlength={CONTACT_LIMITS[name].max}
@@ -121,17 +121,19 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
       data-appearance="interaction-only"
     ></div>
 
-    <button type="submit" class="send">
-      <span>{copy.send}</span>
-      <span class="send-arrow" aria-hidden="true">
-        →
-      </span>
-    </button>
+    <div class="actions">
+      <button type="submit" class="send">
+        <span>{copy.send}</span>
+        <span class="send-arrow" aria-hidden="true">
+          →
+        </span>
+      </button>
 
-    <p class="status" role="status" aria-live="polite" data-status></p>
-    <p class="failure" role="alert" data-failure hidden>
-      {copy.failed} <a href={mailto}>{AUTHOR.email}</a>.
-    </p>
+      <p class="status" role="status" aria-live="polite" data-status></p>
+      <p class="failure" role="alert" tabindex="-1" data-failure hidden>
+        {copy.failed} <a href={mailto}>{AUTHOR.email}</a>.
+      </p>
+    </div>
   </form>
 
   <div class="sent" data-sent hidden tabindex="-1">
@@ -155,14 +157,12 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
     --color-danger: #c8341f;
     position: relative;
     display: grid;
-    gap: var(--space-4);
-    padding: var(--space-6) var(--space-8);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    gap: var(--space-2);
+    padding: var(--card-padding);
     border: 2px solid var(--color-raised-edge);
     border-radius: var(--radius-large);
     background: var(--color-raised-surface);
-    box-shadow: 6px 6px 0 var(--color-accent);
+    box-shadow: var(--card-shadow);
   }
 
   :global(:root[data-theme='dark']) .form-card {
@@ -175,12 +175,12 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
 
   .contact-form {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-2);
   }
 
   .field {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-1);
   }
 
   label {
@@ -195,6 +195,7 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
 
   input,
   textarea {
+    display: block;
     width: 100%;
     padding: var(--space-2) var(--space-12) var(--space-2) var(--space-4);
     border: 1px solid var(--color-rule);
@@ -202,6 +203,7 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
     background: var(--color-paper);
     color: var(--color-ink);
     font: inherit;
+    line-height: 1.4;
     transition:
       border-color var(--motion-duration-fast) var(--motion-easing),
       box-shadow var(--motion-duration-fast) var(--motion-easing);
@@ -215,7 +217,7 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
 
   textarea {
     resize: vertical;
-    min-height: 5.5rem;
+    min-height: 5rem;
   }
 
   input:focus-visible,
@@ -394,9 +396,17 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
     overflow: hidden;
   }
 
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap-reverse;
+    scroll-margin-block: 5.75rem var(--space-8);
+    gap: var(--space-2) var(--space-4);
+  }
+
   .send {
     display: inline-flex;
-    justify-self: start;
+    flex: none;
     align-items: center;
     gap: var(--space-2);
     min-height: 48px;
@@ -410,6 +420,10 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
     font-weight: 700;
     cursor: pointer;
     transition: transform var(--motion-duration-fast) var(--motion-easing);
+  }
+
+  :global(:root[data-theme='dark']) .send {
+    color: var(--color-paper);
   }
 
   .send-arrow {
@@ -437,6 +451,9 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
 
   .status,
   .failure {
+    flex: 1 1 14rem;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
     font-size: var(--font-size-small);
     color: var(--color-text-soft);
   }
@@ -448,6 +465,7 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
 
   .sent {
     display: grid;
+    justify-items: center;
     gap: var(--space-2);
     outline: none;
   }
@@ -457,8 +475,8 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
     display: none;
   }
 
-  .sent :global(.thumbs-up) {
-    justify-self: center;
+  .form-card:has(.sent:not([hidden])) {
+    text-align: center;
   }
 
   @media (prefers-reduced-motion: no-preference) {

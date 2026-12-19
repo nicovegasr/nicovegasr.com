@@ -103,7 +103,6 @@ const post = async (form: HTMLFormElement) => {
     return;
   }
 
-  if (failure) failure.hidden = true;
   if (status) status.textContent = form.dataset.sending ?? '';
   if (button) button.disabled = true;
 
@@ -120,7 +119,13 @@ const post = async (form: HTMLFormElement) => {
     showSent(form);
     return;
   }
-  if (failure) failure.hidden = false;
+  if (failure) {
+    failure.hidden = false;
+    failure.focus({ preventScroll: true });
+    const actions = failure.closest('.actions') ?? failure;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    actions.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'nearest' });
+  }
   // A Turnstile token is good for one check: ask for a new one before the next try.
   (window as TurnstileWindow).turnstile?.reset();
 };
@@ -154,6 +159,8 @@ export const setUpContactForm = (form: HTMLFormElement) => {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    const failure = form.querySelector<HTMLElement>('[data-failure]');
+    if (failure) failure.hidden = true;
     FIELDS.forEach((field) => touched.add(field));
     triedToSend = true;
     // Paint every field before choosing where to go: a short-circuiting find would leave the rest unmarked.
