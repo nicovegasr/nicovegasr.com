@@ -6,22 +6,39 @@ const es = {
   kicker: '¿Hablamos?',
   lead: 'Si tienes un proyecto entre manos, cuéntamelo. Te respondo al correo que me dejes.',
   helpTitle: 'En qué puedo ayudarte',
+  helpLead: 'Problemas que ya he resuelto, con el resultado que dejaron.',
+  // The figures repeat the trail's explainers on the home page: change both together.
   help: [
     {
-      title: 'Dar con la causa de un problema',
-      detail: 'Un fallo que no se reproduce, un servicio lento, un log que no llega: lo aíslo hasta entenderlo.',
+      problem: '¿Un proceso por lotes que no termina?',
+      result: '1.000.000',
+      caption: 'registros en 5 minutos',
+      detail: 'Procesamiento asíncrono y por lotes que aguanta el volumen, con tests para poder seguir cambiándolo.',
     },
     {
-      title: 'Hacer más fiable lo que ya funciona',
-      detail: 'Servicios en producción que fallen menos y se recuperen solos, sin reescribirlos desde cero.',
+      problem: '¿Desplegar corta el servicio?',
+      result: '0 downtime',
+      caption: 'al desplegar una nueva versión',
+      detail: 'Cómo llega el código a producción: contenedores, CI/CD y despliegues en Kubernetes y OpenShift.',
     },
     {
-      title: 'Backend y arquitectura sin complejidad de más',
-      detail: 'Entender qué necesita el negocio y construir la solución completa, con la tecnología que se justifique.',
+      problem: '¿Un fallo que nadie sabe explicar?',
+      result: 'Causa raíz',
+      caption: 'aislando campo a campo un log que no llegaba',
+      detail: 'Formulo hipótesis, reproduzco el problema aislado y sigo logs y métricas hasta entenderlo.',
     },
     {
-      title: 'Despliegue, observabilidad y automatización',
-      detail: 'Cómo se construye, se despliega y se vigila lo que haces, y que lo repetitivo lo haga el sistema.',
+      problem: '¿Una consulta lenta entre millones de filas?',
+      result: '+100K → 4',
+      caption: 'páginas de PostgreSQL leídas para encontrar 1 fila entre 10 millones',
+      detail: 'Diseño para el volumen cuando el problema lo requiere: índices, particionado e integridad referencial.',
+    },
+    {
+      problem: '¿Agentes de IA sin perder el control?',
+      result: 'Guardarraíles',
+      caption: 'en la memoria de cada agente, no solo en un repositorio',
+      detail:
+        'Fijo criterios de arquitectura y restricciones, delego, reviso lo que entregan y documento las decisiones.',
     },
   ],
   formTitle: 'Escríbeme',
@@ -55,24 +72,39 @@ const en: typeof es = {
   kicker: 'Shall we talk?',
   lead: 'If you have a project in hand, tell me about it. I will reply to the address you leave.',
   helpTitle: 'What I can help you with',
+  helpLead: 'Problems I have already solved, with the result they left.',
   help: [
     {
-      title: 'Finding the cause of a problem',
+      problem: 'A batch process that never finishes?',
+      result: '1,000,000',
+      caption: 'records in 5 minutes',
+      detail: 'Asynchronous and batch processing that holds the volume, with tests so it can keep changing.',
+    },
+    {
+      problem: 'Deploying takes the service down?',
+      result: '0 downtime',
+      caption: 'when deploying a new version',
+      detail: 'How code reaches production: containers, CI/CD and deployments on Kubernetes and OpenShift.',
+    },
+    {
+      problem: 'A failure nobody can explain?',
+      result: 'Root cause',
+      caption: 'isolating, field by field, a log that never arrived',
       detail:
-        'A failure that will not reproduce, a slow service, a log that never arrives: I isolate it until I understand it.',
+        'I form hypotheses, reproduce the problem in isolation and follow logs and metrics until I understand it.',
     },
     {
-      title: 'Making what already works more reliable',
-      detail: 'Production services that fail less and recover on their own, without rewriting them from scratch.',
+      problem: 'A slow query among millions of rows?',
+      result: '100K+ → 4',
+      caption: 'PostgreSQL pages read to find 1 row among 10 million',
+      detail: 'I design for volume when the problem calls for it: indexes, partitioning and referential integrity.',
     },
     {
-      title: 'Backend and architecture without extra complexity',
+      problem: 'AI agents without losing control?',
+      result: 'Guardrails',
+      caption: "in every agent's memory, not just in a repository",
       detail:
-        'Understanding what the business needs and building the complete solution, with the technology it justifies.',
-    },
-    {
-      title: 'Deployment, observability and automation',
-      detail: 'How your work is built, deployed and monitored, and letting the system do the repetitive parts.',
+        'I set architecture criteria and constraints, delegate, review what they deliver and document the decisions.',
     },
   ],
   formTitle: 'Write to me',

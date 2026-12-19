@@ -24,68 +24,112 @@ const copy = contactCopy(locale);
   <div class="contact-layout">
     <section class="help" aria-labelledby="contact-help">
       <h2 id="contact-help">{copy.helpTitle}</h2>
-      <ol>
+      <p class="help-lead">{copy.helpLead}</p>
+      <ul class="cases">
         {copy.help.map((item) => (
-          <li>
-            <h3>{item.title}</h3>
-            <p>{item.detail}</p>
+          <li class="case">
+            <h3 class="problem">{item.problem}</h3>
+            <p class="proof">
+              <span class="result">{item.result}</span>
+              <span class="caption">{item.caption}</span>
+            </p>
+            <p class="detail">{item.detail}</p>
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
 
-    <ContactForm locale={locale} copy={copy} />
+    <div class="form-column">
+      <ContactForm locale={locale} copy={copy} />
+    </div>
   </div>
 </BaseLayout>
 
 <style>
   .contact-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: var(--space-12);
     align-items: start;
     margin-top: var(--space-12);
   }
 
-  .help h2 {
-    font-size: var(--font-size-heading-3);
+  /* The form stays in view while the cases scroll past. */
+  .form-column {
+    position: sticky;
+    top: 6.5rem;
   }
 
-  .help ol {
+  .help h2 {
+    font-size: var(--font-size-heading-2);
+  }
+
+  .help-lead {
+    margin-top: var(--space-2);
+    color: var(--color-text-soft);
+  }
+
+  .cases {
     display: grid;
-    gap: var(--space-6);
-    margin-top: var(--space-6);
+    gap: var(--space-4);
+    margin-top: var(--space-8);
     padding: 0;
     list-style: none;
-    counter-reset: help;
   }
 
-  .help li {
-    position: relative;
-    padding-left: var(--space-12);
-    counter-increment: help;
+  .case {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-large);
+    transition:
+      border-color var(--motion-duration-fast) var(--motion-easing),
+      box-shadow var(--motion-duration-fast) var(--motion-easing),
+      transform var(--motion-duration-fast) var(--motion-easing);
   }
 
-  .help li::before {
-    content: counter(help, decimal-leading-zero);
-    position: absolute;
-    left: 0;
-    top: 0.1em;
-    padding: 0.1em 0.45em;
-    border-radius: var(--radius-small);
+  @media (hover: hover) {
+    .case:hover {
+      border-color: var(--color-raised-edge);
+      box-shadow: 4px 4px 0 var(--color-accent);
+      transform: translate(-2px, -2px);
+    }
+  }
+
+  .problem {
+    color: var(--color-text-soft);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  .proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .result {
+    padding: 0 0.2em;
     background: var(--color-accent);
     color: var(--color-accent-ink);
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-meta);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-heading-1);
     font-weight: 700;
+    line-height: var(--line-height-tight);
+    white-space: nowrap;
   }
 
-  .help h3 {
-    font-size: var(--font-size-base);
+  .caption {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-lead);
+    font-weight: 600;
+    line-height: var(--line-height-heading);
   }
 
-  .help p {
-    margin-top: var(--space-1);
+  .detail {
     color: var(--color-text-soft);
   }
 
@@ -93,6 +137,14 @@ const copy = contactCopy(locale);
     .contact-layout {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-8);
+    }
+
+    .form-column {
+      position: static;
+    }
+
+    .result {
+      font-size: var(--font-size-heading-2);
     }
   }
 </style>
