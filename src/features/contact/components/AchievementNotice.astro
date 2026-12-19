@@ -1,0 +1,102 @@
+---
+import type { Locale } from '@/i18n/locale';
+import { contactCopy } from '../copy';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div class="notice" role="status" aria-atomic="true" data-contact-notice data-locale={locale}>
+  <template>
+    <div class="award">
+      <span aria-hidden="true">🏆</span>
+      <div>
+        <small>{contactCopy(locale).achievementUnlocked}</small>
+        <strong></strong>
+      </div>
+    </div>
+  </template>
+</div>
+
+<script>
+  import { localeFrom } from '@/i18n/locale';
+  import { achievementCopy, sectionOf, type AchievementId } from '@/shared/achievements/catalogue';
+  import { ACHIEVEMENTS_CHANGED } from '@/shared/achievements/store';
+
+  window.addEventListener(ACHIEVEMENTS_CHANGED, (event) => {
+    const notice = document.querySelector<HTMLElement>('[data-contact-notice]');
+    if (!notice) return;
+    const template = notice.querySelector('template')!;
+    const names = achievementCopy(localeFrom(notice.dataset.locale)).names;
+    for (const id of (event as CustomEvent<AchievementId[]>).detail) {
+      if (sectionOf(id) !== 'contact') continue;
+      const award = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      award.querySelector('strong')!.textContent = names[id];
+      notice.append(award);
+      window.setTimeout(() => award.remove(), 4000);
+    }
+  });
+</script>
+
+<style>
+  .notice {
+    position: fixed;
+    top: 5.5rem;
+    inset-inline: var(--space-3);
+    z-index: 9;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    pointer-events: none;
+  }
+
+  @media (width > 860px) {
+    .notice {
+      max-width: var(--content-width-wide);
+      margin-inline: auto;
+      padding-inline: var(--space-6);
+      justify-items: end;
+    }
+  }
+
+  .award {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid var(--color-raised-edge);
+    border-radius: var(--radius-large);
+    background: var(--color-raised-surface);
+    box-shadow: 0 4px 0 var(--color-accent);
+    color: var(--color-ink);
+    font-size: 1.5rem;
+  }
+
+  small {
+    display: block;
+    font: 500 0.75rem var(--font-family-mono);
+    color: var(--color-text-soft);
+    text-transform: uppercase;
+  }
+
+  strong {
+    display: block;
+    font: 700 1.125rem var(--font-family-display);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .award {
+      animation: enter 200ms ease-out;
+    }
+
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: translateY(-12px);
+      }
+    }
+  }
+</style>

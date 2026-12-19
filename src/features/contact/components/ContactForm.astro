@@ -6,7 +6,6 @@ import type { ContactCopy } from '@/features/contact/copy';
 import { CONTACT_LIMITS, type ContactField } from '@/features/contact/contact-message';
 import Mascot from './Mascot.astro';
 import type { Locale } from '@/i18n/locale';
-import { AUTHOR } from '@/shared/discovery/author';
 
 interface Props {
   locale: Locale;
@@ -16,7 +15,7 @@ interface Props {
 const { locale, copy } = Astro.props;
 const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
 const turnstileSiteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || TURNSTILE_TEST_SITE_KEY;
-const mailto = `mailto:${AUTHOR.email}`;
+const fallbackEmail = 'contacto@nicovegasr.com';
 
 const fields: { name: ContactField; type: 'text' | 'email' | 'textarea'; autocomplete?: string; hint?: string }[] = [
   { name: 'name', type: 'text', autocomplete: 'name' },
@@ -131,7 +130,7 @@ const describedBy = (field: ContactField) => `contact-${field}-error contact-${f
 
       <p class="status" role="status" aria-live="polite" data-status></p>
       <p class="failure" role="alert" tabindex="-1" data-failure hidden>
-        {copy.failed} <a href={mailto}>{AUTHOR.email}</a>.
+        {copy.failed} <a href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>.
       </p>
     </div>
   </form>

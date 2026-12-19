@@ -85,6 +85,9 @@ test('a failed send keeps the message and offers the address instead', async ({ 
   await page.getByRole('button', { name: 'Enviar' }).click();
 
   await expect(page.getByRole('alert')).toContainText('No se ha podido enviar');
+  const fallback = page.getByRole('alert').getByRole('link');
+  await expect(fallback).toHaveText('contacto@nicovegasr.com');
+  await expect(fallback).toHaveAttribute('href', 'mailto:contacto@nicovegasr.com');
   await expect(page.getByLabel('Mensaje')).toHaveValue('Tengo un servicio que se cae los lunes.');
 });
 
@@ -122,6 +125,9 @@ test('a failed send is visible on the English mobile page in dark mode', async (
   const send = page.getByRole('button', { name: 'Send' });
   await send.click();
   await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 });
+  const fallback = page.getByRole('alert').getByRole('link');
+  await expect(fallback).toHaveText('contacto@nicovegasr.com');
+  await expect(fallback).toHaveAttribute('href', 'mailto:contacto@nicovegasr.com');
   await expect(send).toBeInViewport({ ratio: 1 });
 });
 
@@ -165,4 +171,37 @@ test('a field shows its error only once the visitor leaves it', async ({ page })
 
   await page.getByLabel('Tu correo').fill('ana@gmail.com');
   await expect(error).toBeHidden();
+});
+
+test('each new contact achievement appears once, including back-to-back remarks', async ({ page }) => {
+  await page.goto('/contacto/');
+  const notice = page.locator('[data-contact-notice]');
+  const name = page.getByLabel('Nombre');
+  const message = page.getByLabel('Mensaje');
+  await name.fill('asdfgh');
+  await message.focus();
+  await expect(notice).toContainText('¡Logro desbloqueado!');
+  await expect(notice.getByText('No te creo')).toBeInViewport();
+  await message.fill('1234 !!!! ????');
+  await name.focus();
+  await message.fill('NECESITO UNA WEB PARA MAÑANA URGENTE');
+  await expect(notice.locator('strong')).toHaveText(['No te creo', 'Jeroglífico', 'Sin gritar']);
+  await expect(message).toBeFocused();
+  await expect(notice.locator('strong')).toHaveCount(0, { timeout: 6000 });
+  await page.reload();
+  await name.fill('asdfgh');
+  await message.focus();
+  await expect(page.getByText('no te creo', { exact: true })).toBeVisible();
+  await expect(notice.locator('strong')).toHaveCount(0);
+});
+
+test('the English achievement notice fits a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('/en/contact/');
+  await page.getByLabel('Name', { exact: true }).fill('asdfgh');
+  await page.getByLabel('Your email').focus();
+  const notice = page.locator('[data-contact-notice]');
+  await expect(notice).toContainText('Achievement unlocked!');
+  await expect(notice.getByText("Don't believe you")).toBeInViewport({ ratio: 1 });
 });

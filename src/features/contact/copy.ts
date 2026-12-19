@@ -76,6 +76,7 @@ const es = {
     email: 'Revisa el correo: algo como nombre@dominio.com.',
     message: 'Cuéntame un poco más, al menos 20 caracteres.',
   },
+  achievementUnlocked: '¡Logro desbloqueado!',
   doubts: {
     unbelievable: 'no te creo',
     unreadable: 'eso no hay quien lo lea',
@@ -167,6 +168,7 @@ const en: typeof es = {
     email: 'Check the address: something like name@domain.com.',
     message: 'Tell me a little more, at least 20 characters.',
   },
+  achievementUnlocked: 'Achievement unlocked!',
   doubts: {
     unbelievable: "I don't believe you",
     unreadable: 'nobody can read that',

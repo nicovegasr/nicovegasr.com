@@ -1,5 +1,6 @@
 ---
 import { contactCopy } from './copy';
+import AchievementNotice from './components/AchievementNotice.astro';
 import ContactForm from './components/ContactForm.astro';
 import type { Locale } from '@/i18n/locale';
 import { getTranslator } from '@/i18n/translator';
@@ -15,6 +16,7 @@ const copy = contactCopy(locale);
 ---
 
 <BaseLayout locale={locale} title={`${copy.title} — ${translate('site.title')}`} description={copy.metaDescription}>
+  <AchievementNotice locale={locale} />
   <section class="contact" aria-labelledby="contact-help">
     <h1 id="contact-help">{copy.helpTitle}</h1>
     <div class="contact-layout">
