@@ -3,9 +3,7 @@ import { defineCopy } from '@/i18n/copy';
 const es = {
   title: 'Contacto',
   metaDescription: 'Escribe a Nicolás Vegas: en qué te puede ayudar y un formulario para contarle tu proyecto.',
-  kicker: '¿Hablamos?',
   hello: '¡hola!',
-  lead: 'Si tienes una idea o un proyecto entre manos, cuéntamelo. Te respondo al correo que me dejes.',
   helpTitle: 'En qué puedo ayudarte',
   idea: {
     kicker: 'Si tienes una idea',
@@ -97,9 +95,7 @@ const es = {
 const en: typeof es = {
   title: 'Contact',
   metaDescription: 'Write to Nicolás Vegas: what he can help you with and a form to tell him about your project.',
-  kicker: 'Shall we talk?',
   hello: 'hi!',
-  lead: 'If you have an idea or a project in hand, tell me about it. I will reply to the address you leave.',
   helpTitle: 'What I can help you with',
   idea: {
     kicker: 'If you have an idea',

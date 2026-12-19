@@ -14,6 +14,8 @@ describe('doubtAbout', () => {
     'sdfghjk',
     '!!!',
     'nombre',
+    'sdasdasdasdasdasdasdasdasdasd',
+    'Jajaja',
     'limpiar · 🔴 se está yendo de madre) y',
     'el que lo lea es tonto y además lo sabe',
   ])('doubts the name %s', (name) => {
@@ -25,6 +27,8 @@ describe('doubtAbout', () => {
   });
 
   it.each([
+    'asdasdasd@gmail.com',
+    'sdasdasd@gmail.com',
     'aasdkslandksnald',
     'test@gmail.com',
     'ana@example.com',

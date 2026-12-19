@@ -14,6 +14,11 @@ const LETTER = /\p{L}/u;
 // Letters, accents, spaces, apostrophes, hyphens and dots: what real names are made of.
 const NAME_CHARACTERS = /^[\p{L}\p{M}' .-]+$/u;
 const LONGEST_BELIEVABLE_NAME = 40;
+// A word this long is a hand on the keyboard, not a name.
+const LONGEST_BELIEVABLE_WORD = 20;
+// A hand going back and forth on the keyboard: two letters three times ("jajaja") or three or four letters
+// twice in a row ("sdasdasd").
+const REPEATED_CHUNK = /(\p{L}{2})\1{2,}|(\p{L}{3,4})\2/iu;
 const MOST_WORDS_IN_A_NAME = 5;
 
 const isPlaceholderWord = (text: string): boolean =>
@@ -24,6 +29,8 @@ const doubtAboutName = (name: string): Doubt | undefined =>
   !LETTER.test(name) ||
   name.length > LONGEST_BELIEVABLE_NAME ||
   name.split(/\s+/).length > MOST_WORDS_IN_A_NAME ||
+  name.split(/\s+/).some((word) => word.length > LONGEST_BELIEVABLE_WORD) ||
+  REPEATED_CHUNK.test(name) ||
   REPEATED_CHARACTER.test(name) ||
   KEYBOARD_MASH.test(name) ||
   isPlaceholderWord(name)
@@ -35,6 +42,7 @@ const doubtAboutEmail = (email: string): Doubt | undefined => {
   return isPlaceholderWord(local) ||
     PLACEHOLDER_DOMAINS.includes(domain) ||
     REPEATED_CHARACTER.test(local) ||
+    REPEATED_CHUNK.test(local) ||
     KEYBOARD_MASH.test(local)
     ? 'unbelievable'
     : undefined;

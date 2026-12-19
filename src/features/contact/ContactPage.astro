@@ -1,7 +1,6 @@
 ---
 import { contactCopy } from './copy';
 import ContactForm from './components/ContactForm.astro';
-import Mascot from './components/Mascot.astro';
 import type { Locale } from '@/i18n/locale';
 import { getTranslator } from '@/i18n/translator';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -18,20 +17,8 @@ const copy = contactCopy(locale);
 <BaseLayout locale={locale} title={`${copy.title} — ${translate('site.title')}`} description={copy.metaDescription}>
   <div class="contact-layout">
     <div class="help-column">
-      <section class="intro contact-intro">
-        <p class="label">{copy.kicker}</p>
-        <div class="title-row">
-          <h1>{copy.title}</h1>
-          <div class="greeter">
-            <span class="bubble">{copy.hello}</span>
-            <Mascot sheet="reactions" column={0} row={0} size={110} class="bob" />
-          </div>
-        </div>
-        <p class="lead">{copy.lead}</p>
-      </section>
-
       <section class="help" aria-labelledby="contact-help">
-        <h2 id="contact-help">{copy.helpTitle}</h2>
+        <h1 id="contact-help">{copy.helpTitle}</h1>
 
         <div class="idea">
           <p class="idea-kicker">{copy.idea.kicker}</p>
@@ -75,88 +62,6 @@ const copy = contactCopy(locale);
 </BaseLayout>
 
 <style>
-  /* The mascot waves beside the title, so the help starts higher. */
-  .title-row {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-4);
-  }
-
-  .contact-intro .lead {
-    margin-top: var(--space-4);
-  }
-
-  .greeter {
-    position: relative;
-    flex-shrink: 0;
-    margin-bottom: -0.5rem;
-  }
-
-  .greeter::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: 10px;
-    width: 60px;
-    height: 12px;
-    border-radius: 50%;
-    background: rgb(10 10 10 / 0.12);
-    transform: translateX(-50%);
-    z-index: -1;
-  }
-
-  /* The camp's speech bubbles: black, mono, with a little tail. */
-  .bubble {
-    position: absolute;
-    top: -12px;
-    right: -44px;
-    padding: 4px 10px;
-    border-radius: 8px;
-    background: var(--color-ink);
-    color: var(--color-paper);
-    font: 700 var(--font-size-small) var(--font-family-mono);
-    white-space: nowrap;
-    z-index: 1;
-  }
-
-  .bubble::after {
-    content: '';
-    position: absolute;
-    left: 14px;
-    bottom: -6px;
-    border: 6px solid transparent;
-    border-top-color: var(--color-ink);
-    border-bottom: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .greeter :global(.bob) {
-      animation: bob 2.6s ease-in-out infinite;
-      transform-origin: 50% 90%;
-    }
-
-    .greeter .bubble {
-      animation: pop 0.5s 0.3s both cubic-bezier(0.3, 1.6, 0.5, 1);
-    }
-  }
-
-  @keyframes bob {
-    0%,
-    100% {
-      transform: rotate(0deg);
-    }
-    50% {
-      transform: rotate(-4deg) translateY(-3px);
-    }
-  }
-
-  @keyframes pop {
-    from {
-      opacity: 0;
-      transform: scale(0.4) translateY(8px);
-    }
-  }
-
   .contact-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -165,7 +70,7 @@ const copy = contactCopy(locale);
   }
 
   .help {
-    margin-top: var(--space-8);
+    padding-top: var(--space-4);
   }
 
   .form-column {
@@ -182,8 +87,9 @@ const copy = contactCopy(locale);
     min-height: 0;
   }
 
-  .help h2 {
-    font-size: var(--font-size-heading-2);
+  .help h1 {
+    font-size: var(--font-size-heading-1);
+    line-height: var(--line-height-tight);
   }
 
   .idea {
