@@ -22,10 +22,11 @@ const es = {
   // Most figures repeat the trail's explainers on the home page: change both together.
   help: [
     {
-      problem: '¿Un proceso por lotes que no termina?',
+      problem: '¿Procesos pesados que se caen a medias o duplican trabajo?',
       result: '1.000.000',
       caption: 'registros en 5 minutos',
-      detail: 'Procesamiento asíncrono y por lotes que aguanta el volumen, con tests para poder seguir cambiándolo.',
+      detail:
+        'Procesamiento asíncrono bajo mucha carga: lotes, reintentos, leases para repartir el trabajo e idempotencia, para que repetir nunca duplique.',
     },
     {
       problem: '¿Tu equipo despliega en Kubernetes sin saber qué pasa dentro?',
@@ -107,10 +108,11 @@ const en: typeof es = {
   helpLead: 'Problems I have already solved, with the result they left.',
   help: [
     {
-      problem: 'A batch process that never finishes?',
+      problem: 'Heavy jobs that fail halfway or do the work twice?',
       result: '1,000,000',
       caption: 'records in 5 minutes',
-      detail: 'Asynchronous and batch processing that holds the volume, with tests so it can keep changing.',
+      detail:
+        'Asynchronous processing under heavy load: batches, retries, leases to share out the work and idempotency, so repeating never duplicates.',
     },
     {
       problem: 'Your team deploys to Kubernetes without knowing what happens inside?',
