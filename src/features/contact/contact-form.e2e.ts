@@ -27,11 +27,13 @@ test.beforeEach(async ({ page }) => {
 test('the header leads to the contact page in each language', async ({ page }) => {
   await page.goto('/');
   await page.locator('.site-header').getByRole('link', { name: 'Contacto' }).click();
-  await expect(page.locator('h1')).toHaveText('Contacto');
+  await expect(page).toHaveURL(/\/contacto\/$/);
+  await expect(page.locator('h1')).toHaveText('En qué puedo ayudarte');
 
   await page.goto('/en/');
   await page.locator('.site-header').getByRole('link', { name: 'Contact' }).click();
-  await expect(page.locator('h1')).toHaveText('Contact');
+  await expect(page).toHaveURL(/\/en\/contact\/$/);
+  await expect(page.locator('h1')).toHaveText('What I can help you with');
 });
 
 test('an empty form names every missing field and sends nothing', async ({ page }) => {
