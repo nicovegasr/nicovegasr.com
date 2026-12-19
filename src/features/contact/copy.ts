@@ -47,11 +47,11 @@ const es = {
       detail: 'Diseño para el volumen cuando el problema lo requiere: índices, particionado e integridad referencial.',
     },
     {
-      problem: '¿Agentes de IA sin perder el control?',
+      problem: '¿Tu equipo quiere trabajar con IA sin perder el control del código?',
       result: 'Guardarraíles',
       caption: 'en la memoria de cada agente, no solo en un repositorio',
       detail:
-        'Fijo criterios de arquitectura y restricciones, delego, reviso lo que entregan y documento las decisiones.',
+        'Sé cómo funcionan los agentes por dentro (contexto, herramientas y memoria) y ayudo a cada desarrollador a integrarlos en su día a día: qué delegar, con qué criterios y cómo revisar lo que entregan.',
     },
   ],
   formTitle: 'Escríbeme',
@@ -134,11 +134,11 @@ const en: typeof es = {
       detail: 'I design for volume when the problem calls for it: indexes, partitioning and referential integrity.',
     },
     {
-      problem: 'AI agents without losing control?',
+      problem: 'Your team wants to work with AI without losing control of the code?',
       result: 'Guardrails',
       caption: "in every agent's memory, not just in a repository",
       detail:
-        'I set architecture criteria and constraints, delegate, review what they deliver and document the decisions.',
+        'I know how agents work inside (context, tools and memory) and help each developer bring them into their daily work: what to delegate, with which criteria and how to review what they deliver.',
     },
   ],
   formTitle: 'Write to me',
