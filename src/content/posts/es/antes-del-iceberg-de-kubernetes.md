@@ -8,7 +8,7 @@ syndication:
 translationSlug: "before-the-kubernetes-iceberg"
 ---
 
-Hace años me gradué de la universidad. Cuando empiezas en el mundo de la tecnología, te das cuenta de lo amplio que es: analistas, desarrolladores, arquitectos, seguridad, infraestructura, consultores de tecnologías particulares… Hay demasiadas áreas.
+Cuando empiezas en el mundo de la tecnología, te das cuenta de lo amplio que es: analistas, desarrolladores, arquitectos, seguridad, infraestructura, consultores de tecnologías particulares… Hay demasiadas áreas.
 
 ![Un muñeco en una rotonda con carreteras hacia frontend, backend, cloud y DevOps, redes, ciberseguridad, datos, IA y otras áreas de la tecnología](../images/kubernetes-iceberg/career-paths-es.png)
 
@@ -20,7 +20,7 @@ Hoy en día se podría decir que Kubernetes se ha convertido prácticamente en u
 
 Mi intención ahora es prepararme para el examen CKAD. ¿Lo conseguiré? ¿Abandonaré a mitad de camino? Lo descubriremos juntos.
 
-Iré escribiendo artículos para obligarme un poquito más a mantener la constancia, donde contaré las cosas que me resulten curiosas y cómo voy preparándome para la certificación.
+Iré escribiendo artículos para obligarme a mantener la constancia, donde contaré las cosas que me resulten curiosas y cómo voy preparándome para la certificación.
 
 ## Empecemos desde el principio
 
@@ -73,17 +73,15 @@ Hasta aquí, nada especialmente complicado. Tenemos nuestro ordenador, un sistem
 
 Imaginemos que hemos desarrollado una aplicación para gestionar tareas y queremos compartirla con nuestros amigos.
 
-Hasta ahora accedíamos a ella mediante `http://localhost:8080`.
-
-Sin embargo, si le enviamos esa dirección a un amigo, evidentemente no va a funcionar. Su `localhost` hace referencia a su propio ordenador, no al nuestro.
+Hasta ahora accedíamos a ella mediante `http://localhost:8080`, así que le enviamos la URL a nuestro amigo y esperamos a que entre… Spoiler: no va a poder. Su `localhost` hace referencia a su propio ordenador, no al nuestro.
 
 Podríamos configurar nuestra aplicación para que escuchase en `0.0.0.0:8080`, en lugar de hacerlo únicamente en `127.0.0.1:8080`.
 
-Es importante tener cuidado con esto. Configurar nuestra aplicación para que escuche en `0.0.0.0:8080` implica que estará aceptando conexiones en todas las interfaces de red IPv4 de nuestra máquina.
+Esto implica que estará aceptando conexiones en todas las interfaces de red IPv4 de nuestra máquina. En una red doméstica, normalmente estaremos detrás de un router que utiliza NAT y dispone de un firewall.
 
-En una red doméstica, normalmente estaremos detrás de un router que utiliza NAT y dispone de un firewall. Sin embargo, si hacemos lo mismo en un servidor con una dirección IP pública y sin reglas de firewall adecuadas, podríamos estar exponiendo nuestra aplicación directamente a Internet.
+Sin embargo, si hacemos lo mismo en un servidor con una dirección IP pública y sin reglas de firewall adecuadas, podríamos estar exponiendo nuestra aplicación directamente a Internet.
 
-Como desarrolladores, no solo debemos entender cómo hacer que nuestra aplicación sea accesible, sino también desde dónde y para quién queremos que lo sea.
+No solo debemos entender cómo hacer que nuestra aplicación sea accesible, sino también desde dónde y para quién queremos que lo sea.
 
 Evidentemente, tampoco vamos a dejar nuestro ordenador personal encendido las 24 horas del día para que nuestros amigos puedan utilizar nuestra aplicación.
 
@@ -93,7 +91,7 @@ Es aquí donde aparece el concepto de servidor.
 
 ## Nuestra aplicación en un servidor
 
-Algo que puede parecer evidente, pero que considero importante interiorizar, es que un servidor no deja de ser, en este contexto, otro ordenador.
+Aunque pueda parecer evidente, es importante tener en mente que un servidor, en este contexto, es otro ordenador.
 
 Puede ser una máquina física, una máquina virtual contratada en AWS o incluso un ordenador antiguo que tengamos en casa.
 
@@ -107,11 +105,7 @@ java -jar mi-aplicacion.jar
 
 Configuraríamos la red, los permisos necesarios y, si queremos ofrecer un servicio público, nuestro dominio y HTTPS, entre otras cosas.
 
-Ya tenemos nuestra aplicación desplegada.
-
-¡Acabamos de convertirnos en administradores de sistemas sin darnos cuenta!
-
-Sin embargo, empiezan a surgir algunas preguntas:
+Ya tenemos nuestra aplicación desplegada. ¡Acabamos de convertirnos en administradores de sistemas sin darnos cuenta! Sin embargo, empiezan a surgir algunas preguntas:
 
 - ¿Quién se encarga de arrancar la aplicación cuando se reinicia el servidor?
 - ¿Qué ocurre si el proceso termina inesperadamente?
@@ -165,9 +159,7 @@ Si queremos ejecutar diez aplicaciones pequeñas, ¿realmente necesitamos diez s
 
 ## Los contenedores
 
-Y aquí empiezan a aparecer conceptos que me resultan especialmente interesantes.
-
-Un contenedor no es una máquina virtual pequeña, aunque cuando empezamos a estudiar Docker pueda dar esa sensación.
+Y aquí empiezan a aparecer los contenedores. Un contenedor no es una máquina virtual pequeña, aunque cuando empezamos a estudiar Docker pueda dar esa sensación.
 
 En esencia, un contenedor ejecuta uno o varios procesos en un entorno aislado.
 
@@ -176,12 +168,6 @@ A diferencia de las máquinas virtuales, los contenedores Linux comparten el ker
 Pero ¿cómo es posible que varios procesos compartan el mismo kernel y, al mismo tiempo, tengan entornos independientes?
 
 Linux dispone de mecanismos que permiten conseguir esto. Dos de los conceptos más importantes son los namespaces y los cgroups.
-
-Los namespaces permiten aislar la visión que tiene un proceso de determinados recursos del sistema.
-
-Por ejemplo, un proceso puede disponer de su propio espacio de identificadores de procesos, sus propias interfaces de red o su propia visión del sistema de ficheros.
-
-Por otro lado, los cgroups permiten controlar y contabilizar el consumo de recursos de grupos de procesos, como la memoria y la CPU.
 
 Simplificándolo bastante:
 
@@ -196,15 +182,12 @@ Y lo curioso es que seguimos hablando de aquello con lo que empezamos este artí
 
 Docker nos proporciona herramientas para construir, distribuir y ejecutar aplicaciones utilizando contenedores, sin necesidad de gestionar manualmente todos esos mecanismos de bajo nivel.
 
-Aquí aparecen dos conceptos que considero fundamentales: imagen y contenedor.
+Es importante tener claros dos conceptos:
 
-Una **imagen** contiene nuestra aplicación, su entorno de ejecución, sus dependencias, los ficheros necesarios y la configuración para iniciar su ejecución.
+- **Imagen**: contiene nuestra aplicación, su entorno de ejecución, sus dependencias, los ficheros necesarios y la configuración para iniciar su ejecución.
+- **Contenedor**: una instancia de esa imagen que podemos crear y ejecutar.
 
-Un **contenedor** es una instancia de esa imagen que podemos crear y ejecutar.
-
-Si venimos del mundo de la programación orientada a objetos, podemos utilizar una analogía: una imagen sería algo parecido a una clase y un contenedor sería una instancia de esa clase.
-
-No es una equivalencia exacta, pero puede ayudarnos a entender la diferencia.
+Si venimos del mundo de la programación orientada a objetos, imagina que una imagen es una clase y un contenedor es una instancia de esa clase. No es una equivalencia exacta, pero puede ayudarnos a entender la diferencia.
 
 Podemos construir una imagen de nuestra aplicación y crear varios contenedores a partir de ella.
 
@@ -230,15 +213,7 @@ Ahora, suponiendo que hemos construido una imagen de nuestra aplicación, podrí
 docker run -p 127.0.0.1:8080:8080 mi-aplicacion:1.0
 ```
 
-Hay un detalle interesante en este comando.
-
-¿Por qué tenemos que especificar dos veces el puerto 8080?
-
-Porque, utilizando la configuración habitual de red de Docker, nuestro contenedor dispone de su propio entorno de red (lo explico en la píldora de [redes en Docker](/pildoras/docker/redes/)).
-
-El primer puerto corresponde a nuestra máquina y el segundo al contenedor.
-
-Estamos indicando a Docker que las conexiones recibidas en el puerto 8080 de la interfaz de loopback de nuestra máquina se redirijan al puerto 8080 del contenedor.
+Si quieres saber por qué hay que especificar dos veces el puerto 8080, lo explico en la píldora de [redes en Docker](/pildoras/docker/redes/).
 
 De esta manera, suponiendo que nuestra aplicación escucha en una interfaz accesible dentro del contenedor, podemos seguir accediendo a ella desde nuestro navegador mediante `http://localhost:8080`.
 
@@ -262,31 +237,18 @@ Acabamos de introducir, casi sin darnos cuenta, otro concepto importante: las r�
 
 ## ¿Y si nuestra aplicación empieza a tener éxito?
 
-Volvamos a nuestra aplicación para gestionar tareas.
-
 Inicialmente éramos los únicos usuarios. Después empezaron a utilizarla nuestros amigos y, por algún motivo, nuestra aplicación se ha hecho popular.
 
 Pasamos de tener diez usuarios a tener miles.
 
 Nuestra aplicación empieza a recibir más peticiones, consume más memoria y utiliza más CPU.
 
-Llegados a este punto, tenemos dos posibles formas de aumentar nuestra capacidad.
+Llegados a este punto, tenemos dos posibles formas de aumentar nuestra capacidad:
 
-### Escalado vertical (Scale Up)
+- **Escalado vertical (Scale Up)**: aumentar los recursos de la máquina donde estamos ejecutando nuestra aplicación; por ejemplo, pasar de 4 GB de RAM y 2 CPU virtuales a 16 GB y 8 CPU.
+- **Escalado horizontal (Scale Out)**: ejecutar más instancias de nuestra aplicación para distribuir el trabajo entre ellas, incluso utilizando varias máquinas.
 
-Consiste en aumentar los recursos de la máquina donde estamos ejecutando nuestra aplicación.
-
-Si tenemos un servidor con 4 GB de RAM y 2 CPU virtuales, podríamos pasar a uno con 16 GB de RAM y 8 CPU virtuales.
-
-Seguimos teniendo una máquina, pero ahora es más potente.
-
-### Escalado horizontal (Scale Out)
-
-En lugar de aumentar únicamente los recursos de una máquina, podemos ejecutar más instancias de nuestra aplicación para distribuir el trabajo entre ellas, incluso utilizando varias máquinas.
-
-En lugar de tener una única instancia atendiendo todas las peticiones, podríamos tener tres, cinco o diez.
-
-Evidentemente, nuestra aplicación debe estar preparada para funcionar de esta manera. Si almacenamos las sesiones de los usuarios o información importante únicamente en la memoria de cada instancia, por ejemplo, podemos encontrarnos con problemas (sticky sessions).
+Para facilitar el escalado horizontal, lo ideal es que nuestra aplicación sea stateless, es decir, que ninguna instancia guarde estado entre peticiones. Si no es así, podemos recurrir a soluciones como las sticky sessions o externalizar el estado, por ejemplo en Redis, aunque esto añade complejidad a la arquitectura.
 
 Pero supongamos que nuestra aplicación está diseñada para que sus instancias puedan ser intercambiables.
 
@@ -298,21 +260,9 @@ Ahora tenemos tres contenedores ejecutando exactamente la misma aplicación.
 
 No tendría mucho sentido decirles a nuestros usuarios que utilicen diferentes URLs dependiendo de lo ocupada que esté cada instancia de nuestra aplicación.
 
-Necesitamos un punto de entrada común.
+Necesitamos un punto de entrada común al que se conecten los usuarios y que decida a qué instancia enviar cada petición: el balanceador de carga (Load Balancer).
 
-Aquí aparece el concepto de Load Balancer, o balanceador de carga.
-
-Los usuarios realizan sus peticiones a través de una misma dirección y el balanceador se encarga de distribuir el tráfico entre las instancias disponibles de nuestra aplicación.
-
-De forma simplificada, tendríamos algo así:
-
-- Usuario 1 → Balanceador → Instancia 1.
-- Usuario 2 → Balanceador → Instancia 2.
-- Usuario 3 → Balanceador → Instancia 3.
-
-De esta manera, podemos distribuir la carga entre varias instancias sin que nuestros usuarios necesiten conocer la infraestructura que existe detrás.
-
-Además, si el balanceador está configurado para comprobar la salud de nuestras aplicaciones, puede dejar de enviar tráfico a una instancia que no esté funcionando correctamente.
+![Los usuarios entran por una sola URL, app.midominio.com, y el balanceador de carga decide a qué instancia enviar cada petición entre tres instancias: una sola URL, distribuye el tráfico y mejora la disponibilidad](../images/kubernetes-iceberg/load-balancer-es.png)
 
 Ya tenemos contenedores, réplicas y balanceo de carga.
 
@@ -320,15 +270,7 @@ Pero todavía nos queda un problema bastante importante.
 
 ## ¿Qué ocurre si nuestro servidor deja de funcionar?
 
-Hasta ahora podríamos tener tres, cinco o incluso diez contenedores ejecutándose en una misma máquina.
-
-Sin embargo, todas esas instancias dependen del mismo servidor.
-
-¿Qué ocurre si esa máquina deja de funcionar?
-
-Da igual que tengamos cien contenedores ejecutándose en ella. Si perdemos el servidor, perdemos todos esos contenedores.
-
-Tenemos un Single Point of Failure (SPOF), o punto único de fallo.
+Todas esas instancias dependen del mismo servidor. Si lo perdemos, perdemos todos los contenedores que se ejecutan en él. Tenemos un Single Point of Failure (SPOF), o punto único de fallo.
 
 Para reducir esta dependencia, podríamos distribuir nuestras aplicaciones entre varias máquinas.
 
@@ -342,9 +284,7 @@ Si uno de los servidores deja de funcionar, todavía tenemos instancias de nuest
 
 Siempre que el resto de componentes estén disponibles y tengamos suficiente capacidad, nuestros usuarios podrían seguir utilizando la aplicación.
 
-Pero ahora tenemos que gestionar tres máquinas en lugar de una.
-
-Y las cosas empiezan a ponerse interesantes.
+Pero ahora tenemos que gestionar tres máquinas en lugar de una. Y las cosas empiezan a ponerse interesantes.
 
 ## La complejidad de gestionar contenedores
 
@@ -373,8 +313,6 @@ Pero a medida que nuestra infraestructura crece, gestionar todo esto manualmente
 Después de todo este recorrido, creo que estamos en una posición mucho mejor para entender qué es Kubernetes y, sobre todo, por qué existe.
 
 Kubernetes es una plataforma de código abierto para la orquestación de aplicaciones en contenedores.
-
-La palabra orquestación me parece especialmente acertada.
 
 Imaginemos una orquesta en la que cada músico representa uno de nuestros componentes. Cada uno sabe tocar su instrumento, pero necesitamos coordinar a todos ellos para que funcionen como un conjunto.
 
@@ -426,8 +364,6 @@ Imaginemos las siguientes situaciones:
 Este proceso continuo de comparar el estado actual con el estado deseado y actuar para acercar ambos estados se conoce como **reconciliación**.
 
 No estamos hablando de una acción que ocurre únicamente cuando desplegamos nuestra aplicación, sino de un mecanismo que continúa funcionando mientras Kubernetes gestiona nuestras cargas de trabajo.
-
-Personalmente, creo que entender esta filosofía facilita muchísimo el aprendizaje posterior de Kubernetes.
 
 ## Nuestro primer acercamiento a la arquitectura de Kubernetes
 

@@ -8,7 +8,7 @@ syndication:
 translationSlug: "antes-del-iceberg-de-kubernetes"
 ---
 
-I graduated from university years ago. When you start out in tech, you realise how broad it is: analysts, developers, architects, security, infrastructure, consultants for specific technologies… There are far too many areas.
+When you start out in tech, you realise how broad it is: analysts, developers, architects, security, infrastructure, consultants for specific technologies… There are far too many areas.
 
 ![A character standing on a roundabout with roads leading to frontend, backend, cloud and DevOps, networking, cybersecurity, data, AI and other areas of tech](../images/kubernetes-iceberg/career-paths-en.png)
 
@@ -20,7 +20,7 @@ Today you could say that Kubernetes has become practically an industry standard 
 
 My goal now is to prepare for the CKAD exam. Will I make it? Will I give up halfway? We'll find out together.
 
-I'll be writing articles to push myself a little harder to stay consistent, where I'll share the things I find curious and how my preparation for the certification is going.
+I'll be writing articles to push myself to stay consistent, where I'll share the things I find curious and how my preparation for the certification is going.
 
 ## Let's start from the beginning
 
@@ -73,17 +73,15 @@ So far, nothing particularly complicated. We have our computer, an operating sys
 
 Let's imagine we've built a task management application and want to share it with our friends.
 
-Until now we accessed it through `http://localhost:8080`.
-
-However, if we send that address to a friend, it obviously won't work. Their `localhost` refers to their own computer, not ours.
+Until now we accessed it through `http://localhost:8080`, so we send the URL to our friend and wait for them to open it… Spoiler: they won't be able to. Their `localhost` refers to their own computer, not ours.
 
 We could configure our application to listen on `0.0.0.0:8080` instead of only on `127.0.0.1:8080`.
 
-We need to be careful with this. Configuring our application to listen on `0.0.0.0:8080` means it will accept connections on every IPv4 network interface of our machine.
+This means it will accept connections on every IPv4 network interface of our machine. On a home network, we'll usually be behind a router that uses NAT and has a firewall.
 
-On a home network, we'll usually be behind a router that uses NAT and has a firewall. However, if we do the same on a server with a public IP address and no proper firewall rules, we could be exposing our application directly to the Internet.
+However, if we do the same on a server with a public IP address and no proper firewall rules, we could be exposing our application directly to the Internet.
 
-As developers, we not only need to understand how to make our application reachable, but also from where and for whom we want it to be reachable.
+We not only need to understand how to make our application reachable, but also from where and for whom we want it to be reachable.
 
 Of course, we're not going to leave our personal computer on 24 hours a day so our friends can use our application either.
 
@@ -93,7 +91,7 @@ This is where the concept of a server comes in.
 
 ## Our application on a server
 
-Something that may seem obvious, but that I think is worth internalising, is that a server is, in this context, just another computer.
+Obvious as it may seem, it's worth keeping in mind that a server, in this context, is just another computer.
 
 It can be a physical machine, a virtual machine rented on AWS or even an old computer we have at home.
 
@@ -107,11 +105,7 @@ java -jar my-application.jar
 
 We'd configure the network, the necessary permissions and, if we want to offer a public service, our domain and HTTPS, among other things.
 
-Our application is now deployed.
-
-We've just become system administrators without even noticing!
-
-However, some questions start to come up:
+Our application is now deployed. We've just become system administrators without even noticing! However, some questions start to come up:
 
 - Who starts the application when the server reboots?
 - What happens if the process terminates unexpectedly?
@@ -165,9 +159,7 @@ Isn't there a way to isolate the processes directly?
 
 ## Containers
 
-And this is where concepts I find especially interesting start to appear.
-
-A container isn't a small virtual machine, even though it may feel that way when we start studying Docker.
+And this is where containers come in. A container isn't a small virtual machine, even though it may feel that way when we start studying Docker.
 
 In essence, a container runs one or more processes in an isolated environment.
 
@@ -176,12 +168,6 @@ Unlike virtual machines, Linux containers share the kernel of the operating syst
 But how is it possible for several processes to share the same kernel and, at the same time, have independent environments?
 
 Linux has mechanisms that make this possible. Two of the most important concepts are namespaces and cgroups.
-
-Namespaces isolate a process's view of certain system resources.
-
-For example, a process can have its own process ID space, its own network interfaces or its own view of the file system.
-
-Cgroups, on the other hand, control and account for the resource usage of groups of processes, such as memory and CPU.
 
 To simplify quite a bit:
 
@@ -196,15 +182,12 @@ And the interesting part is that we're still talking about what we started this 
 
 Docker gives us tools to build, distribute and run applications using containers, without having to manage all those low-level mechanisms by hand.
 
-Here two concepts appear that I consider fundamental: image and container.
+Two concepts are worth getting clear:
 
-An **image** contains our application, its runtime, its dependencies, the files it needs and the configuration to start it.
+- **Image**: contains our application, its runtime, its dependencies, the files it needs and the configuration to start it.
+- **Container**: an instance of that image that we can create and run.
 
-A **container** is an instance of that image that we can create and run.
-
-If we come from object-oriented programming, we can use an analogy: an image would be something like a class, and a container would be an instance of that class.
-
-It isn't an exact equivalence, but it can help us understand the difference.
+If we come from object-oriented programming, think of an image as a class and a container as an instance of that class. It isn't an exact equivalence, but it can help us understand the difference.
 
 We can build an image of our application and create several containers from it.
 
@@ -230,15 +213,7 @@ Now, assuming we've built an image of our application, we could run it with:
 docker run -p 127.0.0.1:8080:8080 my-application:1.0
 ```
 
-There's an interesting detail in this command.
-
-Why do we have to specify port 8080 twice?
-
-Because, with Docker's usual network configuration, our container has its own network environment (I explain it in the [Docker networking](/en/pills/docker/redes/) pill).
-
-The first port belongs to our machine and the second one to the container.
-
-We're telling Docker to forward connections received on port 8080 of our machine's loopback interface to port 8080 of the container.
+If you want to know why we have to specify port 8080 twice, I explain it in the [Docker networking](/en/pills/docker/redes/) pill.
 
 This way, assuming our application listens on an interface reachable inside the container, we can still access it from our browser at `http://localhost:8080`.
 
@@ -262,31 +237,18 @@ Almost without noticing, we've just introduced another important concept: replic
 
 ## What if our application starts to succeed?
 
-Let's go back to our task management application.
-
 At first we were the only users. Then our friends started using it and, for some reason, our application became popular.
 
 We went from ten users to thousands.
 
 Our application starts receiving more requests, consuming more memory and using more CPU.
 
-At this point, we have two possible ways to increase our capacity.
+At this point, we have two possible ways to increase our capacity:
 
-### Vertical scaling (scale up)
+- **Vertical scaling (scale up)**: increasing the resources of the machine where our application runs; for example, going from 4 GB of RAM and 2 virtual CPUs to 16 GB and 8 CPUs.
+- **Horizontal scaling (scale out)**: running more instances of our application to spread the work among them, even across several machines.
 
-It consists of increasing the resources of the machine where our application runs.
-
-If we have a server with 4 GB of RAM and 2 virtual CPUs, we could move to one with 16 GB of RAM and 8 virtual CPUs.
-
-We still have one machine, but now it's more powerful.
-
-### Horizontal scaling (scale out)
-
-Instead of only increasing a machine's resources, we can run more instances of our application to spread the work among them, even across several machines.
-
-Instead of a single instance handling every request, we could have three, five or ten.
-
-Of course, our application must be ready to work this way. If we store user sessions or important information only in each instance's memory, for example, we can run into problems (sticky sessions).
+To make horizontal scaling easier, our application should ideally be stateless, meaning no instance keeps state between requests. If it isn't, we can turn to solutions such as sticky sessions or move the state out, to Redis for example, although this adds complexity to the architecture.
 
 But let's assume our application is designed so that its instances are interchangeable.
 
@@ -298,21 +260,9 @@ How do our users know which one to connect to?
 
 It wouldn't make much sense to tell our users to use different URLs depending on how busy each instance of our application is.
 
-We need a common entry point.
+We need a common entry point that users connect to and that decides which instance gets each request: the load balancer.
 
-This is where the concept of a load balancer comes in.
-
-Users send their requests to a single address and the load balancer distributes the traffic among the available instances of our application.
-
-In a simplified way, we'd have something like this:
-
-- User 1 → Load balancer → Instance 1.
-- User 2 → Load balancer → Instance 2.
-- User 3 → Load balancer → Instance 3.
-
-This way, we can spread the load across several instances without our users needing to know the infrastructure behind it.
-
-In addition, if the load balancer is configured to check the health of our applications, it can stop sending traffic to an instance that isn't working properly.
+![Users come in through a single URL, app.mydomain.com, and the load balancer decides which of three instances gets each request: one URL, traffic spread out and better availability](../images/kubernetes-iceberg/load-balancer-en.png)
 
 We now have containers, replicas and load balancing.
 
@@ -320,15 +270,7 @@ But there's still a fairly important problem left.
 
 ## What happens if our server goes down?
 
-So far we could have three, five or even ten containers running on the same machine.
-
-However, all those instances depend on the same server.
-
-What happens if that machine stops working?
-
-It doesn't matter if we have a hundred containers running on it. If we lose the server, we lose all those containers.
-
-We have a single point of failure (SPOF).
+All those instances depend on the same server. If we lose it, we lose every container running on it. We have a single point of failure (SPOF).
 
 To reduce this dependency, we could spread our applications across several machines.
 
@@ -342,9 +284,7 @@ If one of the servers goes down, we still have instances of our application runn
 
 As long as the rest of the components are available and we have enough capacity, our users could keep using the application.
 
-But now we have to manage three machines instead of one.
-
-And things start to get interesting.
+But now we have to manage three machines instead of one. And things start to get interesting.
 
 ## The complexity of managing containers
 
@@ -373,8 +313,6 @@ What if there were a tool we could simply tell what we want our application infr
 After this whole journey, I think we're in a much better position to understand what Kubernetes is and, above all, why it exists.
 
 Kubernetes is an open-source platform for orchestrating containerised applications.
-
-I find the word orchestration especially fitting.
 
 Let's imagine an orchestra in which each musician represents one of our components. Each one knows how to play their instrument, but we need to coordinate them all so they work as a whole.
 
@@ -426,8 +364,6 @@ Let's imagine the following situations:
 This continuous process of comparing the current state with the desired state and acting to bring them together is known as **reconciliation**.
 
 We're not talking about an action that only happens when we deploy our application, but about a mechanism that keeps running for as long as Kubernetes manages our workloads.
-
-Personally, I think understanding this philosophy makes learning the rest of Kubernetes much easier.
 
 ## A first look at the Kubernetes architecture
 
