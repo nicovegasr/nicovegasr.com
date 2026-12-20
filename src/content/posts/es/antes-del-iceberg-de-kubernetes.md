@@ -5,6 +5,7 @@ summary: "Del npm run dev a un clúster: procesos, servidores, máquinas virtual
 tags: ["kubernetes", "docker", "devops", "ckad"]
 syndication:
   publisher: "Medium"
+  url: "https://medium.com/@nicovegasr/antes-del-iceberg-de-kubernetes-todo-lo-que-debemos-entender-para-llegar-hasta-aqu%C3%AD-97d1c63adef2"
 translationSlug: "before-the-kubernetes-iceberg"
 ---
 
