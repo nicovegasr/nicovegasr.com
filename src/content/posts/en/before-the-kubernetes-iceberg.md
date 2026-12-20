@@ -386,31 +386,11 @@ An important part of working in tech is precisely understanding what problems we
 
 And for that, we first have to understand the problems.
 
-## Conclusions
+We started with a simple `npm run dev` and ended up spreading replicas across several servers. Along the way we've met processes, networks, virtual machines, containers and load balancers, and all of that existed before Kubernetes.
 
-We started this article running a simple `npm run dev` or `gradle bootRun` on our computer and ended up talking about applications distributed across multiple servers.
-
-Along the way we've covered processes, operating systems, networking, virtual machines, containers, scaling, load balancing and availability.
+We haven't created our first Pod yet. What happens when we ask Kubernetes to run an application? Who receives that request and who decides which machine it runs on? Now the iceberg really begins :)
 
 ![The article's journey, from npm run dev to orchestration, ends at the tip of the Kubernetes iceberg; below the water lie Pods, Deployments, Services, Ingress, Gateway API, Helm, Operators and more](../images/kubernetes-iceberg/iceberg-en.png)
-
-And that's exactly what I find so interesting about the world of Kubernetes.
-
-When you start pulling the thread, you realise that behind every abstraction there's a huge number of concepts related to other areas of computing.
-
-In a way, Kubernetes brings together many of the things we studied at university and that, at the time, we probably weren't able to connect with each other.
-
-My intention with this series of articles isn't just to learn how to write YAML files or memorise `kubectl` commands to pass the CKAD.
-
-I want to understand what happens when I run those commands, what problems the resources I'm creating solve, and what's going on underneath all those abstractions.
-
-In the next article we'll start digging into the Kubernetes architecture.
-
-What really happens when we ask Kubernetes to run an application? Who receives that request? Who decides which machine it runs on? Who finally starts the container?
-
-We haven't even created our first Pod and we already have a ton of things to learn.
-
-Now the iceberg really begins :)
 
 ## Sources
 

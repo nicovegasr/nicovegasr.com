@@ -386,31 +386,11 @@ Una parte importante de trabajar en tecnología consiste precisamente en entende
 
 Y para eso, primero tenemos que entender los problemas.
 
-## Conclusiones
+Empezamos con un simple `npm run dev` y hemos acabado repartiendo réplicas entre varios servidores. Por el camino han aparecido procesos, redes, máquinas virtuales, contenedores y balanceadores de carga, y todo eso ya existía antes de Kubernetes.
 
-Empezamos este artículo ejecutando un simple `npm run dev` o `gradle bootRun` en nuestro ordenador y hemos terminado hablando de aplicaciones distribuidas entre múltiples servidores.
-
-Por el camino hemos pasado por procesos, sistemas operativos, redes, máquinas virtuales, contenedores, escalado, balanceo de carga y disponibilidad.
+Todavía no hemos creado nuestro primer Pod. ¿Qué ocurre cuando le pedimos a Kubernetes que ejecute una aplicación? ¿Quién recibe esa petición y quién decide en qué máquina se ejecuta? Ahora sí, empieza el iceberg :)
 
 ![El recorrido del artículo, de npm run dev a la orquestación, termina en la punta del iceberg de Kubernetes; bajo el agua quedan Pods, Deployments, Services, Ingress, Gateway API, Helm, Operators y más](../images/kubernetes-iceberg/iceberg-es.png)
-
-Y es precisamente esto lo que me parece tan interesante del mundo de Kubernetes.
-
-Cuando empiezas a tirar del hilo, te das cuenta de que detrás de cada abstracción existe una cantidad enorme de conceptos relacionados con otras áreas de la informática.
-
-De alguna manera, Kubernetes reúne muchas de las cosas que estudiábamos en la universidad y que, en aquel momento, probablemente no éramos capaces de conectar entre sí.
-
-Mi intención con esta serie de artículos no es únicamente aprender a escribir ficheros YAML o memorizar comandos de `kubectl` para aprobar el CKAD.
-
-Quiero entender qué ocurre cuando ejecuto esos comandos, qué problemas resuelven los recursos que estoy creando y qué está sucediendo por debajo de todas esas abstracciones.
-
-En el próximo artículo empezaremos a profundizar en la arquitectura de Kubernetes.
-
-¿Qué ocurre realmente cuando le pedimos a Kubernetes que ejecute una aplicación? ¿Quién recibe esa petición? ¿Quién decide en qué máquina se ejecuta? ¿Quién se encarga finalmente de arrancar el contenedor?
-
-Todavía no hemos creado nuestro primer Pod y ya tenemos un montón de cosas que aprender.
-
-Ahora sí, empieza el iceberg :)
 
 ## Fuentes
 
