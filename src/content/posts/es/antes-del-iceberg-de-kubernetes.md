@@ -71,17 +71,11 @@ Hasta aquí, nada especialmente complicado. Tenemos nuestro ordenador, un sistem
 
 ## ¿Y si queremos que otras personas utilicen nuestra aplicación?
 
-Imaginemos que hemos desarrollado una aplicación para gestionar tareas y queremos compartirla con nuestros amigos.
+Imaginemos que desarrollamos una aplicación de gestión de tareas y queremos compartirla con nuestros amigos. Les enviamos `http://localhost:8080` y esperamos a que entren… Spoiler: no van a poder. Su `localhost` es su propio ordenador, no el nuestro.
 
-Hasta ahora accedíamos a ella mediante `http://localhost:8080`, así que le enviamos la URL a nuestro amigo y esperamos a que entre… Spoiler: no va a poder. Su `localhost` hace referencia a su propio ordenador, no al nuestro.
+Podríamos hacer que escuchase en `0.0.0.0:8080` (todas las interfaces de red) en lugar de en `127.0.0.1:8080`, pero en un servidor con IP pública y sin firewall la estaríamos exponiendo directamente a Internet (lo cuento en [¿quién puede entrar por los puertos de tu ordenador?](/blog/que-esta-escuchando-tu-ordenador/)).
 
-Podríamos configurar nuestra aplicación para que escuchase en `0.0.0.0:8080` en lugar de en `127.0.0.1:8080`, es decir, en todas las interfaces de red de nuestra máquina. En casa nos protege el router, pero en un servidor con IP pública y sin firewall la estaríamos exponiendo directamente a Internet (lo cuento en [¿quién puede entrar por los puertos de tu ordenador?](/blog/que-esta-escuchando-tu-ordenador/)).
-
-Evidentemente, tampoco vamos a dejar nuestro ordenador personal encendido las 24 horas del día para que nuestros amigos puedan utilizar nuestra aplicación.
-
-Necesitamos otra máquina, una que esté disponible permanentemente, conectada a una red y preparada para ejecutar nuestra aplicación.
-
-Es aquí donde aparece el concepto de servidor.
+Y tampoco vamos a dejar nuestro ordenador encendido las 24 horas. Necesitamos otra máquina, siempre disponible y conectada a la red: un servidor.
 
 ## Nuestra aplicación en un servidor
 

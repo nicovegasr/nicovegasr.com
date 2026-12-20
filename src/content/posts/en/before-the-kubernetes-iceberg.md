@@ -71,17 +71,11 @@ So far, nothing particularly complicated. We have our computer, an operating sys
 
 ## What if we want other people to use our application?
 
-Let's imagine we've built a task management application and want to share it with our friends.
+Let's imagine we build a task management application and want to share it with our friends. We send them `http://localhost:8080` and wait for them to open it… Spoiler: they won't be able to. Their `localhost` is their own computer, not ours.
 
-Until now we accessed it through `http://localhost:8080`, so we send the URL to our friend and wait for them to open it… Spoiler: they won't be able to. Their `localhost` refers to their own computer, not ours.
+We could make it listen on `0.0.0.0:8080` (every network interface) instead of `127.0.0.1:8080`, but on a server with a public IP and no firewall we'd be exposing it directly to the Internet (I cover it in [who can get in through your computer's ports?](/en/blog/what-is-your-computer-listening-to/)).
 
-We could configure our application to listen on `0.0.0.0:8080` instead of `127.0.0.1:8080`, that is, on every network interface of our machine. At home the router protects us, but on a server with a public IP and no firewall we'd be exposing it directly to the Internet (I cover it in [who can get in through your computer's ports?](/en/blog/what-is-your-computer-listening-to/)).
-
-Of course, we're not going to leave our personal computer on 24 hours a day so our friends can use our application either.
-
-We need another machine, one that is always available, connected to a network and ready to run our application.
-
-This is where the concept of a server comes in.
+And we're not going to leave our computer on 24 hours a day either. We need another machine, always available and connected to the network: a server.
 
 ## Our application on a server
 
