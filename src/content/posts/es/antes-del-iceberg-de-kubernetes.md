@@ -75,13 +75,7 @@ Imaginemos que hemos desarrollado una aplicación para gestionar tareas y querem
 
 Hasta ahora accedíamos a ella mediante `http://localhost:8080`, así que le enviamos la URL a nuestro amigo y esperamos a que entre… Spoiler: no va a poder. Su `localhost` hace referencia a su propio ordenador, no al nuestro.
 
-Podríamos configurar nuestra aplicación para que escuchase en `0.0.0.0:8080`, en lugar de hacerlo únicamente en `127.0.0.1:8080`.
-
-Esto implica que estará aceptando conexiones en todas las interfaces de red IPv4 de nuestra máquina. En una red doméstica, normalmente estaremos detrás de un router que utiliza NAT y dispone de un firewall.
-
-Sin embargo, si hacemos lo mismo en un servidor con una dirección IP pública y sin reglas de firewall adecuadas, podríamos estar exponiendo nuestra aplicación directamente a Internet.
-
-No solo debemos entender cómo hacer que nuestra aplicación sea accesible, sino también desde dónde y para quién queremos que lo sea.
+Podríamos configurar nuestra aplicación para que escuchase en `0.0.0.0:8080` en lugar de en `127.0.0.1:8080`, es decir, en todas las interfaces de red de nuestra máquina. En casa nos protege el router, pero en un servidor con IP pública y sin firewall la estaríamos exponiendo directamente a Internet (lo cuento en [¿quién puede entrar por los puertos de tu ordenador?](/blog/que-esta-escuchando-tu-ordenador/)).
 
 Evidentemente, tampoco vamos a dejar nuestro ordenador personal encendido las 24 horas del día para que nuestros amigos puedan utilizar nuestra aplicación.
 

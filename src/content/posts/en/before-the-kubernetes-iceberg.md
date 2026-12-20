@@ -75,13 +75,7 @@ Let's imagine we've built a task management application and want to share it wit
 
 Until now we accessed it through `http://localhost:8080`, so we send the URL to our friend and wait for them to open it… Spoiler: they won't be able to. Their `localhost` refers to their own computer, not ours.
 
-We could configure our application to listen on `0.0.0.0:8080` instead of only on `127.0.0.1:8080`.
-
-This means it will accept connections on every IPv4 network interface of our machine. On a home network, we'll usually be behind a router that uses NAT and has a firewall.
-
-However, if we do the same on a server with a public IP address and no proper firewall rules, we could be exposing our application directly to the Internet.
-
-We not only need to understand how to make our application reachable, but also from where and for whom we want it to be reachable.
+We could configure our application to listen on `0.0.0.0:8080` instead of `127.0.0.1:8080`, that is, on every network interface of our machine. At home the router protects us, but on a server with a public IP and no firewall we'd be exposing it directly to the Internet (I cover it in [who can get in through your computer's ports?](/en/blog/what-is-your-computer-listening-to/)).
 
 Of course, we're not going to leave our personal computer on 24 hours a day so our friends can use our application either.
 
