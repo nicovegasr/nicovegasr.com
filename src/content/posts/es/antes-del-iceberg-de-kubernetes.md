@@ -65,7 +65,7 @@ Esto nos permite identificar qué proceso está escuchando en ese puerto. Si te 
 
 También podemos utilizar el comando `top` para observar los procesos que se están ejecutando en nuestro ordenador y los recursos que están consumiendo.
 
-Algo que me parece interesante es que, independientemente de la complejidad de nuestra aplicación, desde el punto de vista del sistema operativo seguimos hablando de procesos, memoria, CPU, ficheros y comunicaciones de red.
+Independientemente de la complejidad de nuestra aplicación, desde el punto de vista del sistema operativo seguimos hablando de procesos, memoria, CPU, ficheros y comunicaciones de red.
 
 Hasta aquí, nada especialmente complicado. Tenemos nuestro ordenador, un sistema operativo y una aplicación ejecutándose sobre él.
 
@@ -419,11 +419,9 @@ Kubernetes dispone de mecanismos que observan el estado real del sistema y traba
 
 Imaginemos las siguientes situaciones:
 
-| Estado deseado | Estado actual | Qué hace Kubernetes |
-| --- | --- | --- |
-| 3 réplicas | 3 réplicas | No es necesario hacer nada. |
-| 3 réplicas | 2 réplicas | Si hemos perdido una instancia gestionada por un Deployment, Kubernetes intentará recuperar el número de réplicas solicitado creando un reemplazo. |
-| 3 réplicas | 4 réplicas | Kubernetes ajustará el número de réplicas hasta alcanzar el estado deseado. |
+- **3 deseadas, 3 actuales:** no es necesario hacer nada.
+- **3 deseadas, 2 actuales:** si hemos perdido una instancia gestionada por un Deployment, Kubernetes intentará recuperar el número de réplicas solicitado creando un reemplazo.
+- **3 deseadas, 4 actuales:** Kubernetes ajustará el número de réplicas hasta alcanzar el estado deseado.
 
 Este proceso continuo de comparar el estado actual con el estado deseado y actuar para acercar ambos estados se conoce como **reconciliación**.
 

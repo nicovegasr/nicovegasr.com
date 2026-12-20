@@ -419,11 +419,9 @@ Kubernetes has mechanisms that observe the actual state of the system and work t
 
 Let's imagine the following situations:
 
-| Desired state | Current state | What Kubernetes does |
-| --- | --- | --- |
-| 3 replicas | 3 replicas | Nothing needs to be done. |
-| 3 replicas | 2 replicas | If we've lost an instance managed by a Deployment, Kubernetes will try to restore the requested number of replicas by creating a replacement. |
-| 3 replicas | 4 replicas | Kubernetes will adjust the number of replicas until it reaches the desired state. |
+- **3 desired, 3 current:** nothing needs to be done.
+- **3 desired, 2 current:** if we've lost an instance managed by a Deployment, Kubernetes will try to restore the requested number of replicas by creating a replacement.
+- **3 desired, 4 current:** Kubernetes will adjust the number of replicas until it reaches the desired state.
 
 This continuous process of comparing the current state with the desired state and acting to bring them together is known as **reconciliation**.
 
