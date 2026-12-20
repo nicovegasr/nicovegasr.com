@@ -5,6 +5,7 @@ summary: "From npm run dev to a cluster: processes, servers, virtual machines, c
 tags: ["kubernetes", "docker", "devops", "ckad"]
 syndication:
   publisher: "Medium"
+  url: "https://medium.com/@nicovegasr/before-the-kubernetes-iceberg-everything-we-need-to-understand-to-get-here-9977f88555b7"
 translationSlug: "antes-del-iceberg-de-kubernetes"
 ---
 
